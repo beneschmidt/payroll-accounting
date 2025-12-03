@@ -6,5 +6,5 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface WorkingHoursSearchRepository {
-    List<WorkingHours> search(String client, Integer employee, LocalDate day);
+    List<WorkingHours> search(String client, Integer employee, LocalDate day, LocalDate endDay);
 }

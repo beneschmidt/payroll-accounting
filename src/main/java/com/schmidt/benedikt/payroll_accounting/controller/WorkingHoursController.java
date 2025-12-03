@@ -29,21 +29,17 @@ public class WorkingHoursController {
         return workingHoursService.createBulk(workingHours);
     }
 
-    @GetMapping(path = "client/{client}/{employee}")
-    public List<WorkingHoursDto> getAll(@PathVariable String client, @PathVariable Integer employee) {
-        return workingHoursService.getByClientAndEmployee(client, employee);
-    }
-
     @GetMapping(path = "client/{client}")
     public List<WorkingHoursDto> getAll(@PathVariable String client) {
         return workingHoursService.getByClient(client);
     }
 
     @GetMapping
-    public List<WorkingHoursDto> getByEmployeeAndDay(@RequestParam(required = true) String client,
-                                                     @RequestParam(required = false) Integer employee,
-                                                     @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate day) {
-        return workingHoursService.search(client, employee, day);
+    public List<WorkingHoursDto> search(@RequestParam String client,
+                                        @RequestParam(required = false) Integer employee,
+                                        @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDay,
+                                        @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDay) {
+        return workingHoursService.search(client, employee, startDay, endDay);
     }
 
 }

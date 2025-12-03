@@ -1,14 +1,21 @@
 package com.schmidt.benedikt.payroll_accounting.domain;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
+import org.springframework.data.mongodb.core.mapping.FieldType;
 
 import java.time.LocalDate;
 import java.util.Date;
 
 @Document(collection = "working-hours")
+@CompoundIndex(
+        name = "unique_client_employee_day",
+        def = "{ 'client': 1, 'employee': 1, 'day': 1 }",
+        unique = true
+)
 public class WorkingHours {
 
     @Id
@@ -16,7 +23,7 @@ public class WorkingHours {
     private String client;
     private Integer user;
     private Integer employee;
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Field(targetType = FieldType.STRING)
     private LocalDate day;
     private Integer hours;
 

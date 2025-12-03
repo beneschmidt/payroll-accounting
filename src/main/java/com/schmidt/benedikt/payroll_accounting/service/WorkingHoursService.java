@@ -38,22 +38,12 @@ public class WorkingHoursService {
         return mapper.toDtos(saved);
     }
 
-    public List<WorkingHoursDto> getByClientEmplyeeAndDay(String client, Integer employee, LocalDate day) {
-        return mapper.toDtos(repo.findByClientAndEmployeeAndDay(client, employee, day));
-    }
-
-    public List<WorkingHoursDto> search(String client, Integer employee, LocalDate day ){
-        return mapper.toDtos(repo.search(client, employee, day));
+    public List<WorkingHoursDto> search(String client, Integer employee, LocalDate startDay, LocalDate endDay) {
+        return mapper.toDtos(repo.search(client, employee, startDay, endDay));
     }
 
     public List<WorkingHoursDto> getByClient(String client) {
         return repo.findByClient(client).stream()
-                .map(mapper::toDto)
-                .toList();
-    }
-
-    public List<WorkingHoursDto> getByClientAndEmployee(String client, Integer employee) {
-        return repo.findByClientAndEmployee(client, employee).stream()
                 .map(mapper::toDto)
                 .toList();
     }

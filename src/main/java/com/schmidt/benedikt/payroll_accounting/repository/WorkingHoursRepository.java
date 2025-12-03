@@ -16,5 +16,5 @@ public interface WorkingHoursRepository extends MongoRepository<WorkingHours, St
 
     List<WorkingHours> findByClientAndEmployee(String client, Integer employee);
 
-    List<WorkingHours> search(String client, Integer employee, LocalDate day);
+    List<WorkingHours> search(String client, Integer employee, LocalDate day, LocalDate endDay);
 }

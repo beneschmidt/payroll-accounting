@@ -5,11 +5,8 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 public class WorkingHoursSearchRepositoryImpl implements WorkingHoursSearchRepository {
@@ -21,7 +18,7 @@ public class WorkingHoursSearchRepositoryImpl implements WorkingHoursSearchRepos
     }
 
     @Override
-    public List<WorkingHours> search(String client, Integer employee, LocalDate day) {
+    public List<WorkingHours> search(String client, Integer employee, LocalDate startDay, LocalDate endDay) {
 
         Query query = new Query();
         Criteria criteria = new Criteria();
@@ -36,10 +33,13 @@ public class WorkingHoursSearchRepositoryImpl implements WorkingHoursSearchRepos
             filters.add(Criteria.where("employee").is(employee));
         }
 
-        if (day != null) {
-            Instant start = day.atStartOfDay(ZoneOffset.UTC).toInstant();
-            Instant end = day.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant();
-            filters.add(Criteria.where("day").gte(Date.from(start)).lt(Date.from(end)));
+        if (startDay != null || endDay != null) {
+            String start = (startDay != null) ? startDay.toString() : "0000-01-01";
+            String end   = (endDay   != null) ? endDay.toString()   : "9999-12-31";
+
+            filters.add(
+                    Criteria.where("day").gte(start).lte(end)
+            );
         }
 
         if (!filters.isEmpty()) {
