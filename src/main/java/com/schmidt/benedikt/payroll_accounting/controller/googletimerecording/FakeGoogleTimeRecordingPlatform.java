@@ -1,7 +1,7 @@
-package com.schmidt.benedikt.payroll_accounting.controller;
+package com.schmidt.benedikt.payroll_accounting.controller.googletimerecording;
 
 import com.schmidt.benedikt.payroll_accounting.config.logging.Plogger;
-import com.schmidt.benedikt.payroll_accounting.dto.TimeEntryDto;
+import com.schmidt.benedikt.payroll_accounting.dto.external.GoogleRecordingEntryDto;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -13,30 +13,32 @@ import java.util.*;
  * that will only be accessed but not hosted here.
  */
 @RestController
-@RequestMapping("fakeapi/timerecordings")
-public class FakeExternalTimeRecordingPlatform {
+@RequestMapping("externalapi/google/timerecordings")
+public class FakeGoogleTimeRecordingPlatform {
 
+    public static final String GOOGLE_CLIENT = "google";
     private final Plogger log = Plogger.get();
 
     // temporarily holds timeEntries that can be pushed form the outside to simulate a timerecording system
-    private final Set<TimeEntryDto> timeEntries = new TreeSet<>(Comparator.comparing(TimeEntryDto::getCreationTime));
+    private final Set<GoogleRecordingEntryDto> timeEntries = new TreeSet<>(Comparator.comparing(GoogleRecordingEntryDto::getCreationTime));
 
     /**
      * @param since starting point to get all newer timeentries
      * @return new created time entries since starting point
      */
     @GetMapping
-    public List<TimeEntryDto> getTimeEntryCreatedAfter(@RequestParam LocalDateTime since) {
-        log.info("getting all time recordings created after {}", since);
+    public List<GoogleRecordingEntryDto> getTimeEntryCreatedAfter(@RequestParam LocalDateTime since) {
+        log.info("FAKE GOOGLE TIME RECORDINGS - getting all time recording entries created after {}", since);
         return timeEntries.stream().filter(e -> since.isBefore(e.getCreationTime())).toList();
     }
 
     @PostMapping
-    public List<TimeEntryDto> addTempTimeEntries(@RequestBody List<TimeEntryDto> newTimeEntries) {
+    public List<GoogleRecordingEntryDto> addTempTimeEntries(@RequestBody List<GoogleRecordingEntryDto> newTimeEntries) {
         LocalDateTime creationTime = LocalDateTime.now();
-        log.info("adding {} new timeentries with creation time {} ", newTimeEntries.size(), creationTime);
+        log.info("FAKE GOOGLE TIME RECORDINGS - adding {} new time recording entries with creation time {} ", newTimeEntries.size(), creationTime);
         newTimeEntries.forEach(e -> {
             e.setCreationTime(creationTime);
+            e.setClient(GOOGLE_CLIENT);
             timeEntries.add(e);
         });
         return newTimeEntries;

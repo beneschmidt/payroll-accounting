@@ -2,8 +2,10 @@ package com.schmidt.benedikt.payroll_accounting.config.mongo;
 
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
+import com.schmidt.benedikt.payroll_accounting.config.mongo.converters.LocalDateTimeToStringConverter;
 import com.schmidt.benedikt.payroll_accounting.config.mongo.converters.LocalDateToStringConverter;
 import com.schmidt.benedikt.payroll_accounting.config.mongo.converters.StringToLocalDateConverter;
+import com.schmidt.benedikt.payroll_accounting.config.mongo.converters.StringToLocalDateTimeConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.mongodb.MongoDatabaseFactory;
@@ -23,7 +25,9 @@ public class MongoConfig {
     public MongoCustomConversions mongoCustomConversions() {
         return new MongoCustomConversions(List.of(
                 new LocalDateToStringConverter(),
-                new StringToLocalDateConverter()
+                new StringToLocalDateConverter(),
+                new LocalDateTimeToStringConverter(),
+                new StringToLocalDateTimeConverter()
         ));
     }
 

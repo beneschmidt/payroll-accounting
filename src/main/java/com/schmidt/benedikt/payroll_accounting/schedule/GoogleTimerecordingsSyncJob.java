@@ -1,0 +1,53 @@
+package com.schmidt.benedikt.payroll_accounting.schedule;
+
+import com.schmidt.benedikt.payroll_accounting.config.logging.Plogger;
+import com.schmidt.benedikt.payroll_accounting.dto.external.GoogleRecordingEntryDto;
+import com.schmidt.benedikt.payroll_accounting.service.ExternalSyncTimeService;
+import com.schmidt.benedikt.payroll_accounting.service.TimeEntryService;
+import com.schmidt.benedikt.payroll_accounting.service.external.GoogleTimeRecordingsService;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Component
+public class GoogleTimerecordingsSyncJob {
+
+    private static final Plogger log = Plogger.get();
+    public static final String GOOGLE_TIME_RECORDING_SYSTEM = "google";
+    private final TimeEntryService timeEntryService;
+    private final GoogleTimeRecordingsService googleTimerecordingsService;
+    private final ExternalSyncTimeService externalSyncTimeService;
+
+    public GoogleTimerecordingsSyncJob(TimeEntryService timeEntryService, GoogleTimeRecordingsService googleTimerecordingsService, ExternalSyncTimeService externalSyncTimeService) {
+        this.timeEntryService = timeEntryService;
+        this.googleTimerecordingsService = googleTimerecordingsService;
+        this.externalSyncTimeService = externalSyncTimeService;
+    }
+
+    @Scheduled(cron = "*/10 * * * * *")
+    public void syncTimeEntries() {
+        try {
+            LocalDateTime lastSyncTime = externalSyncTimeService.getLastSyncTime(GOOGLE_TIME_RECORDING_SYSTEM);
+            LocalDateTime nextSyncTime = LocalDateTime.now();
+
+            List<GoogleRecordingEntryDto> dtos = googleTimerecordingsService.fetchTimeEntriesSince(lastSyncTime);
+
+            if (dtos == null || dtos.isEmpty()) {
+                log.info("No time recording entries found since " + lastSyncTime);
+            } else {
+                timeEntryService.processImportedEntries(dtos);
+                log.info("Synced {} time recording entries since {}", dtos.size(), lastSyncTime);
+            }
+
+            // it's important to only update the time if the sync was successfull
+            externalSyncTimeService.updateLastSyncTime(GOOGLE_TIME_RECORDING_SYSTEM, nextSyncTime);
+        } catch (Exception e) {
+            log.error("Failed to sync time recording entries since ", e);
+            // TODO exception handling
+        }
+    }
+
+
+}

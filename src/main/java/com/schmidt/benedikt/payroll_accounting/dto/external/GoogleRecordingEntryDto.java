@@ -1,6 +1,4 @@
-package com.schmidt.benedikt.payroll_accounting.dto;
-
-import com.fasterxml.jackson.annotation.JsonProperty;
+package com.schmidt.benedikt.payroll_accounting.dto.external;
 
 import java.time.Duration;
 import java.time.LocalDate;
@@ -8,9 +6,9 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 /**
- * a simple time entry that can be transferred individually without a surrounding monthly sheet
+ * a simple time recording entry that can be transferred individually without a surrounding monthly sheet
  */
-public class TimeEntryDto {
+public class GoogleRecordingEntryDto {
     private String client;
     private Integer employee;
     private LocalDateTime creationTime;
@@ -18,8 +16,6 @@ public class TimeEntryDto {
     private LocalTime start;
     private LocalTime end;
     private Duration pause;
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    private Double hours;
 
     public String getClient() {
         return client;
@@ -77,14 +73,6 @@ public class TimeEntryDto {
         this.pause = pause;
     }
 
-    public Double getHours() {
-        return hours;
-    }
-
-    public void setHours(Double hours) {
-        this.hours = hours;
-    }
-
     @Override
     public String toString() {
         return "TimeEntryDto{" +
@@ -95,7 +83,6 @@ public class TimeEntryDto {
                 ", start=" + start +
                 ", end=" + end +
                 ", pause=" + pause +
-                ", hours=" + hours +
                 '}';
     }
 }
