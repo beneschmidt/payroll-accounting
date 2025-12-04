@@ -1,7 +1,6 @@
 package com.schmidt.benedikt.payroll_accounting.controller;
 
 import com.schmidt.benedikt.payroll_accounting.dto.TimesheetDto;
-import com.schmidt.benedikt.payroll_accounting.dto.WorkingHoursDto;
 import com.schmidt.benedikt.payroll_accounting.service.TimeEntryService;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,7 +33,7 @@ public class TimesheetController {
                                                         @RequestParam Integer employee,
                                                         @RequestParam YearMonth month) {
         //return timeEntryService.search(client, employee, startDay, endDay);
-        return timeEntryService.search(client, employee, month);
+        return timeEntryService.searchMonthlyTimesheet(client, employee, month);
     }
 
 }

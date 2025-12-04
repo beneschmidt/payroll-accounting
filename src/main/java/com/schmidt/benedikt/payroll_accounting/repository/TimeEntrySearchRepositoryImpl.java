@@ -21,8 +21,6 @@ public class TimeEntrySearchRepositoryImpl implements TimeEntrySearchRepository 
     public List<TimeEntry> search(String client, Integer employee, LocalDate startDay, LocalDate endDay) {
 
         Query query = new Query();
-        Criteria criteria = new Criteria();
-
         List<Criteria> filters = new ArrayList<>();
 
         if (client != null) {
@@ -35,7 +33,7 @@ public class TimeEntrySearchRepositoryImpl implements TimeEntrySearchRepository 
 
         if (startDay != null || endDay != null) {
             String start = (startDay != null) ? startDay.toString() : "0000-01-01";
-            String end   = (endDay   != null) ? endDay.toString()   : "9999-12-31";
+            String end = (endDay != null) ? endDay.toString() : "9999-12-31";
 
             filters.add(
                     Criteria.where("day").gte(start).lte(end)
@@ -43,7 +41,7 @@ public class TimeEntrySearchRepositoryImpl implements TimeEntrySearchRepository 
         }
 
         if (!filters.isEmpty()) {
-            criteria = new Criteria().andOperator(filters.toArray(new Criteria[0]));
+            Criteria criteria = new Criteria().andOperator(filters.toArray(new Criteria[0]));
             query.addCriteria(criteria);
         }
 

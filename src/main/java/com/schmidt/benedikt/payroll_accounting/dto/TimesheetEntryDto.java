@@ -6,6 +6,14 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+/**
+ * a single time entry that is packed inside a {@link TimesheetDto}
+ * @param day
+ * @param start
+ * @param end
+ * @param pause
+ * @param hours
+ */
 public record TimesheetEntryDto(LocalDate day,
                                 LocalTime start,
                                 LocalTime end,

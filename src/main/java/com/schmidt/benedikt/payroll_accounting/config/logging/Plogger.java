@@ -1,11 +1,9 @@
 package com.schmidt.benedikt.payroll_accounting.config.logging;
 
-import com.fasterxml.jackson.core.JacksonException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.annotation.Scope;
-import org.springframework.stereotype.Component;
+
+import java.util.Optional;
 
 /**
  * A lightweight logging wrapper around SLF4J that adds convenient JSON serialization
@@ -18,15 +16,11 @@ import org.springframework.stereotype.Component;
  * @Service
  * public class PayrollService {
  *
- *     private final Plogger log;
- *
- *     public PayrollService(PloggerFactory ploggerFactory) {
- *         this.log = ploggerFactory.get(); // binds to PayrollService.class
- *     }
+ *     private static final Plogger log = Plogger.get();
  *
  *     public void run() {
- *         log.info("Starting payroll...");
- *         log.debug(Map.of("status", "running"));
+ *         log.info("Saving {} timeentries ", timeentries.size());
+ *         log.debug(timeentries);
  *     }
  * }
  * }</pre>
@@ -39,17 +33,26 @@ import org.springframework.stereotype.Component;
  * performance cost. This happens only once per class instantiation, so it is recommended
  * to declare Plogger instances as {@code static final} fields.
  */
-@Component
-@Scope("prototype")
 public class Plogger {
 
     private final Logger logger;
-    private final ObjectMapper objectMapper;
 
     // created only by the factory
-    Plogger(Class<?> clazz, ObjectMapper objectMapper) {
+    private Plogger(Class<?> clazz) {
         this.logger = LoggerFactory.getLogger(clazz);
-        this.objectMapper = objectMapper;
+    }
+
+    public static Plogger get() {
+        return new Plogger(resolveCaller());
+    }
+
+    private static Class<?> resolveCaller() {
+        Optional<Class<?>> walk = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE)
+                .walk(frames -> frames
+                        .skip(2) // skip Plogger internal calls
+                        .findFirst()
+                        .map(StackWalker.StackFrame::getDeclaringClass));
+        return walk.orElse(Object.class);
     }
 
     // INFO
@@ -108,13 +111,15 @@ public class Plogger {
         logger.error(msg, t);
     }
 
-    // --- helper to convert object to JSON string ---
+    // ---  ---
+
+    /**
+     * helper to convert object to string
+     *
+     * @param obj
+     * @return converted string
+     */
     private String convert(Object obj) {
-        if (obj == null) return "null";
-        try {
-            return objectMapper.writeValueAsString(obj);
-        } catch (JacksonException e) {
-            return obj.toString(); // fallback
-        }
+        return (obj == null) ? "null" : obj.toString();
     }
 }
