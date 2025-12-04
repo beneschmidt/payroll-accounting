@@ -1,6 +1,6 @@
 package com.schmidt.benedikt.payroll_accounting.repository;
 
-import com.schmidt.benedikt.payroll_accounting.domain.WorkingHours;
+import com.schmidt.benedikt.payroll_accounting.domain.TimeEntry;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -9,16 +9,16 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-public class WorkingHoursSearchRepositoryImpl implements WorkingHoursSearchRepository {
+public class TimeEntrySearchRepositoryImpl implements TimeEntrySearchRepository {
 
     private final MongoTemplate mongoTemplate;
 
-    public WorkingHoursSearchRepositoryImpl(MongoTemplate mongoTemplate) {
+    public TimeEntrySearchRepositoryImpl(MongoTemplate mongoTemplate) {
         this.mongoTemplate = mongoTemplate;
     }
 
     @Override
-    public List<WorkingHours> search(String client, Integer employee, LocalDate startDay, LocalDate endDay) {
+    public List<TimeEntry> search(String client, Integer employee, LocalDate startDay, LocalDate endDay) {
 
         Query query = new Query();
         Criteria criteria = new Criteria();
@@ -47,6 +47,6 @@ public class WorkingHoursSearchRepositoryImpl implements WorkingHoursSearchRepos
             query.addCriteria(criteria);
         }
 
-        return mongoTemplate.find(query, WorkingHours.class);
+        return mongoTemplate.find(query, TimeEntry.class);
     }
 }

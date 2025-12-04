@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
 
+@Deprecated
 @RestController
 @RequestMapping("/api/working-hours")
 public class WorkingHoursController {
@@ -27,11 +28,6 @@ public class WorkingHoursController {
     @PostMapping("/bulk")
     public List<WorkingHoursDto> create(@RequestBody List<WorkingHoursDto> workingHours) {
         return workingHoursService.createBulk(workingHours);
-    }
-
-    @GetMapping(path = "client/{client}")
-    public List<WorkingHoursDto> getAll(@PathVariable String client) {
-        return workingHoursService.getByClient(client);
     }
 
     @GetMapping

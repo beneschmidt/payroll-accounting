@@ -1,51 +1,46 @@
 package com.schmidt.benedikt.payroll_accounting.service;
 
-import com.schmidt.benedikt.payroll_accounting.domain.WorkingHours;
+import com.schmidt.benedikt.payroll_accounting.domain.TimeEntry;
 import com.schmidt.benedikt.payroll_accounting.dto.WorkingHoursDto;
 import com.schmidt.benedikt.payroll_accounting.mapper.WorkingHoursMapper;
-import com.schmidt.benedikt.payroll_accounting.repository.WorkingHoursRepository;
+import com.schmidt.benedikt.payroll_accounting.repository.TimeEntryRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
 
+@Deprecated
 @Service
 public class WorkingHoursService {
 
-    private final WorkingHoursRepository repo;
+    private final TimeEntryRepository repo;
     private final WorkingHoursMapper mapper;
 
-    public WorkingHoursService(WorkingHoursRepository repo, WorkingHoursMapper mapper) {
+    public WorkingHoursService(TimeEntryRepository repo, WorkingHoursMapper mapper) {
         this.repo = repo;
         this.mapper = mapper;
     }
 
     public WorkingHoursDto create(WorkingHoursDto dto) {
-        WorkingHours entity = mapper.fromDto(dto);
-        WorkingHours saved = repo.save(entity);
+        TimeEntry entity = mapper.fromDto(dto);
+        TimeEntry saved = repo.save(entity);
         return mapper.toDto(saved);
     }
 
-    public List<WorkingHoursDto> createBulk(List<WorkingHoursDto> workingHoursDtos) {
-        if (workingHoursDtos == null || workingHoursDtos.isEmpty()) {
+    public List<WorkingHoursDto> createBulk(List<WorkingHoursDto> dto) {
+        if (dto == null || dto.isEmpty()) {
             return List.of();
         }
 
-        List<WorkingHours> workingHours = mapper.fromDtos(workingHoursDtos);
+        List<TimeEntry> workingHours = mapper.fromDtos(dto);
 
-        List<WorkingHours> saved = repo.saveAll(workingHours);
+        List<TimeEntry> saved = repo.saveAll(workingHours);
 
         return mapper.toDtos(saved);
     }
 
     public List<WorkingHoursDto> search(String client, Integer employee, LocalDate startDay, LocalDate endDay) {
         return mapper.toDtos(repo.search(client, employee, startDay, endDay));
-    }
-
-    public List<WorkingHoursDto> getByClient(String client) {
-        return repo.findByClient(client).stream()
-                .map(mapper::toDto)
-                .toList();
     }
 
 }
