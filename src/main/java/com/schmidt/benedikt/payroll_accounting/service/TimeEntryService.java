@@ -13,21 +13,26 @@ import java.util.List;
 @Service
 public class TimeEntryService {
 
-    private final TimeEntryRepository repo;
+    private final TimeEntryRepository repository;
     private final TimesheetMapper mapper;
 
-    public TimeEntryService(TimeEntryRepository repo, TimesheetMapper mapper) {
-        this.repo = repo;
+    public TimeEntryService(TimeEntryRepository repository, TimesheetMapper mapper) {
+        this.repository = repository;
         this.mapper = mapper;
     }
 
-    public List<TimesheetDto> createBulk(List<TimesheetDto> dto) {
-        if (dto == null || dto.isEmpty()) {
+    /**
+     *
+     * @param timesheets List of timesheets for possibly different clients/employees/months
+     * @return saved timesheets
+     */
+    public List<TimesheetDto> createBulk(List<TimesheetDto> timesheets) {
+        if (timesheets == null || timesheets.isEmpty()) {
             return List.of();
         }
 
         List<TimesheetDto> savedTimesheets = new ArrayList<>();
-        for(TimesheetDto sheet: dto){
+        for (TimesheetDto sheet : timesheets) {
             TimesheetDto savedTimesheet = this.create(sheet);
             savedTimesheets.add(savedTimesheet);
         }
@@ -35,14 +40,20 @@ public class TimeEntryService {
         return savedTimesheets;
     }
 
+    /**
+     * TODO should be blocking for dtos with the same client/employee/month
+     *
+     * @param dto monthly timesheet with daily entries
+     * @return saved timesheet
+     */
     public TimesheetDto create(TimesheetDto dto) {
         List<TimeEntry> entities = mapper.fromDto(dto);
-        List<TimeEntry> saved = repo.saveAll(entities);
+        List<TimeEntry> saved = repository.saveAll(entities);
         return mapper.toDto(saved);
     }
 
     public TimesheetDto search(String client, Integer employee, YearMonth month) {
-        List<TimeEntry> timeEntries = repo.search(client, employee, month.atDay(1), month.atEndOfMonth());
+        List<TimeEntry> timeEntries = repository.search(client, employee, month.atDay(1), month.atEndOfMonth());
         return mapper.toDto(timeEntries);
     }
 
