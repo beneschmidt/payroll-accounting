@@ -7,6 +7,10 @@ import org.springframework.data.mongodb.core.mapping.FieldType;
 
 import java.time.LocalDateTime;
 
+/**
+ * Sync times for sync jobs connected to external systems to make sure time based synchronizations
+ * know which data was already pulled, even after a reboot
+ */
 @Document(collection = "externalsynctime")
 public class ExternalSyncTime {
 

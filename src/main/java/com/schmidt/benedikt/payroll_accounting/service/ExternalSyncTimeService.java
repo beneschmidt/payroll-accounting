@@ -6,6 +6,9 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 
+/**
+ * Service to save and read the last succcessfull sync times of external sync jobs
+ */
 @Service
 public class ExternalSyncTimeService {
 
