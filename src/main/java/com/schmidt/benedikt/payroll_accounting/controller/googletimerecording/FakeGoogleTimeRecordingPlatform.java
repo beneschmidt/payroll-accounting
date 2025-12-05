@@ -20,7 +20,11 @@ public class FakeGoogleTimeRecordingPlatform {
     private final Plogger log = Plogger.get();
 
     // temporarily holds timeEntries that can be pushed form the outside to simulate a timerecording system
-    private final Set<GoogleRecordingEntryDto> timeEntries = new TreeSet<>(Comparator.comparing(GoogleRecordingEntryDto::getCreationTime));
+    // with new entries of different creation times
+    private final Set<GoogleRecordingEntryDto> timeEntries = new TreeSet<>(Comparator
+            .comparing(GoogleRecordingEntryDto::getCreationTime)
+            .thenComparing(GoogleRecordingEntryDto::getEmployee)
+            .thenComparing(GoogleRecordingEntryDto::getDay));
 
     /**
      * @param since starting point to get all newer timeentries

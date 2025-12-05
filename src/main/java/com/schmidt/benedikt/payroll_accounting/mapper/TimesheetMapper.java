@@ -1,11 +1,12 @@
 package com.schmidt.benedikt.payroll_accounting.mapper;
 
 import com.schmidt.benedikt.payroll_accounting.domain.TimeEntry;
+import com.schmidt.benedikt.payroll_accounting.domain.TimeEntryPostgres;
 import com.schmidt.benedikt.payroll_accounting.dto.TimesheetDto;
 import com.schmidt.benedikt.payroll_accounting.dto.TimesheetEntryDto;
+import com.schmidt.benedikt.payroll_accounting.utils.HoursCalculationUtils;
 import org.springframework.stereotype.Service;
 
-import java.time.Duration;
 import java.time.YearMonth;
 import java.util.List;
 
@@ -25,6 +26,18 @@ public class TimesheetMapper {
                 timesheetEntries);
     }
 
+    public TimesheetDto postgresToDto(List<TimeEntryPostgres> entity) {
+        if (entity == null || entity.isEmpty()) return null;
+
+        TimeEntryPostgres first = entity.get(0);
+
+        List<TimesheetEntryDto> timesheetEntries = entity.stream().map(timeEntry -> {
+            return new TimesheetEntryDto(timeEntry.getDay(), timeEntry.getStartTime(), timeEntry.getEndTime(), timeEntry.getPause(), timeEntry.getHours());
+        }).toList();
+        return new TimesheetDto(first.getClient(), first.getEmployee(), first.getUsr(), YearMonth.from(first.getDay()),
+                timesheetEntries);
+    }
+
     public List<TimeEntry> fromDto(TimesheetDto dto) {
         return dto.entries().stream().map(entry -> {
             TimeEntry model = new TimeEntry();
@@ -36,14 +49,26 @@ public class TimesheetMapper {
             model.setEnd(entry.end());
             model.setPause(entry.pause());
 
-            model.setHours(calculateHours(entry));
+            model.setHours(HoursCalculationUtils.calculateHours(entry.start(), entry.end(), entry.pause()));
 
             return model;
         }).toList();
     }
 
-    private Double calculateHours(TimesheetEntryDto dto) {
-        Duration work = Duration.between(dto.start(), dto.end()).minus(dto.pause());
-        return work.toMinutes() / 60.0;
+    public List<TimeEntryPostgres> postgresFromDto(TimesheetDto dto) {
+        return dto.entries().stream().map(entry -> {
+            TimeEntryPostgres model = new TimeEntryPostgres();
+            model.setClient(dto.client());
+            model.setUsr(dto.user());
+            model.setEmployee(dto.employee());
+            model.setDay(entry.day());
+            model.setStartTime(entry.start());
+            model.setEndTime(entry.end());
+            model.setPause(entry.pause());
+
+            model.setHours(HoursCalculationUtils.calculateHours(entry.start(), entry.end(), entry.pause()));
+
+            return model;
+        }).toList();
     }
 }

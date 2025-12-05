@@ -37,7 +37,7 @@ public class GoogleTimerecordingsSyncJob {
             if (dtos == null || dtos.isEmpty()) {
                 log.info("No time recording entries found since " + lastSyncTime);
             } else {
-                timeEntryService.processImportedEntries(dtos);
+                timeEntryService.processImportedGoogleEntries(dtos);
                 log.info("Synced {} time recording entries since {}", dtos.size(), lastSyncTime);
             }
 
