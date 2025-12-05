@@ -1,20 +1,27 @@
 package com.schmidt.benedikt.payroll_accounting.repository;
 
 import com.schmidt.benedikt.payroll_accounting.domain.TimeEntry;
-import org.springframework.data.mongodb.repository.MongoRepository;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.List;
 
-@Repository
-public interface TimeEntryRepository extends MongoRepository<TimeEntry, String>, TimeEntrySearchRepository {
+public interface TimeEntryRepository extends JpaRepository<TimeEntry, Long> {
 
-    List<TimeEntry> findByClientAndEmployeeAndDay(String client, Integer employee, LocalDate day);
+    @Query("""
+            SELECT t FROM TimeEntry t
+            WHERE (:client IS NULL OR t.client = :client)
+              AND (:employee IS NULL OR t.employee = :employee)
+              AND (t.day >= COALESCE(:startDay, t.day))
+              AND (t.day <= COALESCE(:endDay, t.day))
+            """)
+    List<TimeEntry> search(
+            @Param("client") String client,
+            @Param("employee") Integer employee,
+            @Param("startDay") LocalDate startDay,
+            @Param("endDay") LocalDate endDay
+    );
 
-    List<TimeEntry> findByClient(String client);
-
-    List<TimeEntry> findByClientAndEmployee(String client, Integer employee);
-
-    List<TimeEntry> search(String client, Integer employee, LocalDate day, LocalDate endDay);
 }

@@ -1,50 +1,36 @@
 package com.schmidt.benedikt.payroll_accounting.domain;
 
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.data.mongodb.core.index.CompoundIndex;
-import org.springframework.data.mongodb.core.mapping.Document;
-import org.springframework.data.mongodb.core.mapping.Field;
-import org.springframework.data.mongodb.core.mapping.FieldType;
+import jakarta.persistence.*;
 
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.Date;
 
-@Document(collection = "timeentries")
-@CompoundIndex(
-        name = "unique_client_employee_day",
-        def = "{ 'client': 1, 'employee': 1, 'day': 1 }",
-        unique = true
-)
+@Entity
+@Table(name = "time_entries",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"client", "employee", "day"}))
 public class TimeEntry {
 
     @Id
-    private String id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
     private String client;
-    private Integer user;
+    private Integer usr;
     private Integer employee;
-    @Field(targetType = FieldType.STRING)
     private LocalDate day;
-    private LocalTime start;
-    private LocalTime end;
+    @Column(name = "start_time")
+    private LocalTime startTime;
+    @Column(name = "end_time")
+    private LocalTime endTime;
     private Duration pause;
     private Double hours;
 
-    @CreatedDate
-    private Date createdAt;
 
-    @LastModifiedDate
-    private Date lastModifiedDate;
-
-
-    public String getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
@@ -56,12 +42,12 @@ public class TimeEntry {
         this.client = client;
     }
 
-    public Integer getUser() {
-        return user;
+    public Integer getUsr() {
+        return usr;
     }
 
-    public void setUser(Integer user) {
-        this.user = user;
+    public void setUsr(Integer usr) {
+        this.usr = usr;
     }
 
     public Integer getEmployee() {
@@ -80,21 +66,20 @@ public class TimeEntry {
         this.day = day;
     }
 
-
-    public LocalTime getStart() {
-        return start;
+    public LocalTime getStartTime() {
+        return startTime;
     }
 
-    public void setStart(LocalTime start) {
-        this.start = start;
+    public void setStartTime(LocalTime startTime) {
+        this.startTime = startTime;
     }
 
-    public LocalTime getEnd() {
-        return end;
+    public LocalTime getEndTime() {
+        return endTime;
     }
 
-    public void setEnd(LocalTime end) {
-        this.end = end;
+    public void setEndTime(LocalTime endTime) {
+        this.endTime = endTime;
     }
 
     public Duration getPause() {
@@ -111,21 +96,5 @@ public class TimeEntry {
 
     public void setHours(Double hours) {
         this.hours = hours;
-    }
-
-    public Date getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(Date createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public Date getLastModifiedDate() {
-        return lastModifiedDate;
-    }
-
-    public void setLastModifiedDate(Date lastModifiedDate) {
-        this.lastModifiedDate = lastModifiedDate;
     }
 }

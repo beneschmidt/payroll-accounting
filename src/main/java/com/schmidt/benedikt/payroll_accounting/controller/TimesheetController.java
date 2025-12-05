@@ -23,11 +23,6 @@ public class TimesheetController {
     }
 
 
-    @PostMapping("/postgres")
-    public TimesheetDto createPostgres(@RequestBody TimesheetDto timesheetDto) {
-        return timeEntryService.createPostgres(timesheetDto);
-    }
-
     // info: different endpoint name to make usage in frontend easier, so no need to switch http content type to json-list for example
     @PostMapping("/bulk")
     public List<TimesheetDto> create(@RequestBody List<TimesheetDto> timesheets) {

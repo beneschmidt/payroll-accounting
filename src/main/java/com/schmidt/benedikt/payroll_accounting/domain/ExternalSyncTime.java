@@ -1,9 +1,8 @@
 package com.schmidt.benedikt.payroll_accounting.domain;
 
-import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Document;
-import org.springframework.data.mongodb.core.mapping.Field;
-import org.springframework.data.mongodb.core.mapping.FieldType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 
@@ -11,13 +10,13 @@ import java.time.LocalDateTime;
  * Sync times for sync jobs connected to external systems to make sure time based synchronizations
  * know which data was already pulled, even after a reboot
  */
-@Document(collection = "externalsynctime")
+@Entity
+@Table(name = "external_sync_time")
 public class ExternalSyncTime {
 
     @Id
     private String system;
 
-    @Field(targetType = FieldType.STRING)
     private LocalDateTime syncTime;
 
     public String getSystem() {

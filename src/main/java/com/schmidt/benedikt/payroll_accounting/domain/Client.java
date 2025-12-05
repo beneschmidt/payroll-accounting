@@ -1,10 +1,15 @@
 package com.schmidt.benedikt.payroll_accounting.domain;
 
-import org.springframework.data.mongodb.core.mapping.Document;
 
-@Document(collection = "clients")
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table
 public class Client {
 
+    @Id
     private String name;
 
     public String getName() {
