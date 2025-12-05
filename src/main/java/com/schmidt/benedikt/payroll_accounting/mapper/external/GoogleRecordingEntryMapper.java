@@ -5,6 +5,11 @@ import com.schmidt.benedikt.payroll_accounting.dto.external.GoogleRecordingEntry
 import com.schmidt.benedikt.payroll_accounting.utils.HoursCalculationUtils;
 import org.springframework.stereotype.Service;
 
+/**
+ * mapper for imported google recording entries
+ * this is currently a one way communication, entries will be parsed to be internally saved
+ * but they will not be returned to the external system, therefore no mapper to the DTO is currently needed
+ */
 @Service
 public class GoogleRecordingEntryMapper {
 
@@ -15,6 +20,8 @@ public class GoogleRecordingEntryMapper {
         model.setClient(dto.getClient());
         model.setDay(dto.getDay());
         model.setEmployee(dto.getEmployee());
+        // depending on the external systems structure, it might be necessary to map the external user to an internal user
+        // or if no usr can or should be mapped, a named system user could be used
         model.setUsr(dto.getEmployee());
         model.setStartTime(dto.getStart());
         model.setEndTime(dto.getEnd());
@@ -22,43 +29,5 @@ public class GoogleRecordingEntryMapper {
         model.setHours(HoursCalculationUtils.calculateHours(dto.getStart(), dto.getEnd(), dto.getPause()));
 
         return model;
-    }
-
-    public TimeEntry postgresFromDto(GoogleRecordingEntryDto dto) {
-        if (dto == null) return null;
-
-        TimeEntry model = new TimeEntry();
-        model.setClient(dto.getClient());
-        model.setDay(dto.getDay());
-        model.setEmployee(dto.getEmployee());
-        model.setUsr(dto.getEmployee());
-        model.setStartTime(dto.getStart());
-        model.setEndTime(dto.getEnd());
-        model.setPause(dto.getPause());
-        model.setHours(HoursCalculationUtils.calculateHours(dto.getStart(), dto.getEnd(), dto.getPause()));
-
-        return model;
-    }
-
-    public GoogleRecordingEntryDto toDto(TimeEntry timeEntry) {
-        GoogleRecordingEntryDto dto = new GoogleRecordingEntryDto();
-        dto.setClient(timeEntry.getClient());
-        dto.setDay(timeEntry.getDay());
-        dto.setEmployee(timeEntry.getEmployee());
-        dto.setStart(timeEntry.getStartTime());
-        dto.setEnd(timeEntry.getEndTime());
-        dto.setPause(timeEntry.getPause());
-        return dto;
-    }
-
-    public GoogleRecordingEntryDto postgresToDto(TimeEntry timeEntry) {
-        GoogleRecordingEntryDto dto = new GoogleRecordingEntryDto();
-        dto.setClient(timeEntry.getClient());
-        dto.setDay(timeEntry.getDay());
-        dto.setEmployee(timeEntry.getEmployee());
-        dto.setStart(timeEntry.getStartTime());
-        dto.setEnd(timeEntry.getEndTime());
-        dto.setPause(timeEntry.getPause());
-        return dto;
     }
 }

@@ -1,4 +1,4 @@
-package com.schmidt.benedikt.payroll_accounting.config;
+package com.schmidt.benedikt.payroll_accounting.config.filter;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

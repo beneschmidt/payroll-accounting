@@ -1,12 +1,12 @@
 package com.schmidt.benedikt.payroll_accounting.service;
 
-import com.schmidt.benedikt.payroll_accounting.config.logging.Plogger;
 import com.schmidt.benedikt.payroll_accounting.domain.TimeEntry;
 import com.schmidt.benedikt.payroll_accounting.dto.TimesheetDto;
 import com.schmidt.benedikt.payroll_accounting.dto.external.GoogleRecordingEntryDto;
 import com.schmidt.benedikt.payroll_accounting.mapper.TimesheetMapper;
 import com.schmidt.benedikt.payroll_accounting.mapper.external.GoogleRecordingEntryMapper;
 import com.schmidt.benedikt.payroll_accounting.repository.TimeEntryRepository;
+import com.schmidt.benedikt.payroll_accounting.utils.Plogger;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -69,17 +69,6 @@ public class TimeEntryService {
         return timesheetMapper.toDto(saved);
     }
 
-    private List<TimeEntry> saveMonthlyTimeEntriesLocked(MonthlyEntriesKey key, List<TimeEntry> timeEntries) {
-        ReentrantLock lock = monthlyEntriesLockManager.acquire(key);
-
-        lock.lock();
-        try {
-            return repository.saveAll(timeEntries);
-        } finally {
-            lock.unlock();
-        }
-    }
-
     /**
      * @param client
      * @param employee
@@ -94,21 +83,46 @@ public class TimeEntryService {
     }
 
 
-    // EXTERNAL
-
+    /**
+     * tries to save time recording entries from the external google system
+     * @param timeRecordingEntries
+     */
     public void processImportedGoogleEntries(List<GoogleRecordingEntryDto> timeRecordingEntries) {
-        List<TimeEntry> timeEntries = timeRecordingEntries.stream().map(googleRecordingEntryMapper::postgresFromDto).toList();
+        List<TimeEntry> timeEntries = timeRecordingEntries.stream().map(googleRecordingEntryMapper::fromDto).toList();
 
         // these timeentries can be wildly mixed for employee and day
         // in order to safely store them in the DB, they need to be grouped for the respective key to save them in chunks
 
-        Map<MonthlyEntriesKey, List<TimeEntry>> groupedTimeEntries = timeEntries.stream()
-                .collect(Collectors.groupingBy(timeEntry -> {
-                    return new MonthlyEntriesKey(timeEntry.getClient(), timeEntry.getEmployee(), YearMonth.from(timeEntry.getDay()));
-                }));
+        Map<MonthlyEntriesKey, List<TimeEntry>> groupedTimeEntries = timeEntries
+                .stream()
+                .collect(Collectors.groupingBy(timeEntry
+                        -> new MonthlyEntriesKey(timeEntry.getClient(), timeEntry.getEmployee(), YearMonth.from(timeEntry.getDay()))));
 
         for (Map.Entry<MonthlyEntriesKey, List<TimeEntry>> entry : groupedTimeEntries.entrySet()) {
             List<TimeEntry> saved = this.saveMonthlyTimeEntriesLocked(entry.getKey(), entry.getValue());
+        }
+    }
+
+
+    /**
+     * function uses a lock on a {@link MonthlyEntriesKey} to make sure multiple save calls of entries with the same
+     * decisive characteristics don't interfere with each other. If the function is called multiple times for the same key,
+     * the lock will block until previous calls are finished.
+     * @param key the locking key
+     * @param timeEntries
+     * @return all saved entries
+     */
+    private List<TimeEntry> saveMonthlyTimeEntriesLocked(MonthlyEntriesKey key, List<TimeEntry> timeEntries) {
+
+        // NOTE: this lock only works if the app only runs in one jvm, it's not scaling
+        // for a horizontal scaling approach with multiple instances running, something like a redis lock would be necessary
+        ReentrantLock lock = monthlyEntriesLockManager.acquire(key);
+
+        lock.lock();
+        try {
+            return repository.saveAll(timeEntries);
+        } finally {
+            lock.unlock();
         }
     }
 

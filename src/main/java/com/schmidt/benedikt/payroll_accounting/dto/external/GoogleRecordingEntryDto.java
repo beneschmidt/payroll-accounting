@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 /**
- * a simple time recording entry that can be transferred individually without a surrounding monthly sheet
+ * a simple day-based time recording entry that can be transferred individually without a surrounding monthly sheet
  */
 public class GoogleRecordingEntryDto {
     private String client;

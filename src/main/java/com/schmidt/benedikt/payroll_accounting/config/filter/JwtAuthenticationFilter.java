@@ -1,0 +1,68 @@
+package com.schmidt.benedikt.payroll_accounting.config.filter;
+
+import com.schmidt.benedikt.payroll_accounting.domain.Usr;
+import com.schmidt.benedikt.payroll_accounting.repository.UsrRepository;
+import com.schmidt.benedikt.payroll_accounting.service.auth.JwtService;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import java.io.IOException;
+import java.util.List;
+
+/**
+ * current api is secured through JWT tokens based on client and usrname. The usr needs to exist in the database.
+ *
+ */
+@Component
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    private final JwtService jwtService;
+    private final UsrRepository usrRepository;
+
+    public JwtAuthenticationFilter(JwtService jwtService, UsrRepository usrRepository) {
+        this.jwtService = jwtService;
+        this.usrRepository = usrRepository;
+    }
+
+    @Override
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain
+    ) throws ServletException, IOException {
+
+        String header = request.getHeader("Authorization");
+
+        // if the header is not included or wrongly formatted, an authorization is not possible, spring will do the rest
+        if (header == null || !header.startsWith("Bearer ")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        String token = header.substring(7);
+        String usrname = jwtService.extractUsrname(token);
+        String client = jwtService.extractClaim(token, "client");
+
+        if (usrname != null && client != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            // usr needs to exist in the database
+            Usr user = usrRepository.findByClientAndUsrname(client, usrname)
+                    .orElse(null);
+
+            if (user != null && jwtService.isTokenValid(token, user)) {
+                UsernamePasswordAuthenticationToken auth =
+                        new UsernamePasswordAuthenticationToken(usrname, null, List.of());
+                auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                SecurityContextHolder.getContext().setAuthentication(auth);
+            }
+        }
+
+        filterChain.doFilter(request, response);
+    }
+}

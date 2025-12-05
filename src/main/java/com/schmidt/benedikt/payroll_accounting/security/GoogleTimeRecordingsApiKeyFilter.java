@@ -1,7 +1,7 @@
 package com.schmidt.benedikt.payroll_accounting.security;
 
 import com.schmidt.benedikt.payroll_accounting.config.external.GoogleTimeRecordingsProperties;
-import com.schmidt.benedikt.payroll_accounting.config.logging.Plogger;
+import com.schmidt.benedikt.payroll_accounting.utils.Plogger;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -44,6 +44,9 @@ public class GoogleTimeRecordingsApiKeyFilter extends OncePerRequestFilter {
             }
             log.debug("API Key looking good");
         }
+
+        log.info("request went through: {}", request.getRequestURI());
+        log.info("auth: {}", request.getHeader("Authorization"));
 
         filterChain.doFilter(request, response);
     }

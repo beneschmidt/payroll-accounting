@@ -19,7 +19,6 @@ import java.util.List;
 @Service
 public class GoogleTimeRecordingsService {
 
-
     private final WebClient webClient;
     private final GoogleTimeRecordingsProperties properties;
 

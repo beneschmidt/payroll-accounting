@@ -1,4 +1,4 @@
-package com.schmidt.benedikt.payroll_accounting.config.logging;
+package com.schmidt.benedikt.payroll_accounting.utils;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

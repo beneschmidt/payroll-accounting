@@ -12,15 +12,12 @@ import java.util.List;
 @Service
 public class TimesheetMapper {
 
-
     public TimesheetDto toDto(List<TimeEntry> entity) {
         if (entity == null || entity.isEmpty()) return null;
 
-        TimeEntry first = entity.get(0);
+        TimeEntry first = entity.getFirst();
 
-        List<TimesheetEntryDto> timesheetEntries = entity.stream().map(timeEntry -> {
-            return new TimesheetEntryDto(timeEntry.getDay(), timeEntry.getStartTime(), timeEntry.getEndTime(), timeEntry.getPause(), timeEntry.getHours());
-        }).toList();
+        List<TimesheetEntryDto> timesheetEntries = entity.stream().map(timeEntry -> new TimesheetEntryDto(timeEntry.getDay(), timeEntry.getStartTime(), timeEntry.getEndTime(), timeEntry.getPause(), timeEntry.getHours())).toList();
         return new TimesheetDto(first.getClient(), first.getEmployee(), first.getUsr(), YearMonth.from(first.getDay()),
                 timesheetEntries);
     }
