@@ -7,8 +7,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 
+/**
+ * Service class to access the fake external time recordings service for client "google"
+ * while running internally for ease of use, this should in a normal landscape access an external service
+ * that is hosted on a different host.
+ * All currently necessary configuration is done in the properties file
+ */
 @Service
 public class GoogleTimeRecordingsService {
 
@@ -18,9 +25,8 @@ public class GoogleTimeRecordingsService {
 
     public GoogleTimeRecordingsService(GoogleTimeRecordingsProperties properties) {
         this.properties = properties;
-
         this.webClient = WebClient.builder()
-                .baseUrl(properties.getBaseUrl())   // sets https://api.google.com/time
+                .baseUrl(properties.baseUrl())
                 .build();
     }
 
@@ -32,10 +38,11 @@ public class GoogleTimeRecordingsService {
         return webClient
                 .get()
                 .uri(uriBuilder -> uriBuilder
-                        .path(properties.getEndpoint())
+                        .path(properties.endpoint())
                         .queryParam("since", since)
                         .build()
                 )
+                .headers(httpHeaders -> httpHeaders.put("X-API-KEY", Collections.singletonList(properties.apiKey())))
                 .retrieve()
                 .bodyToMono(new ParameterizedTypeReference<List<GoogleRecordingEntryDto>>() {
                 })
