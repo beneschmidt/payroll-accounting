@@ -1,0 +1,63 @@
+package com.schmidt.benedikt.payroll_accounting.fake_platform;
+
+import com.schmidt.benedikt.payroll_accounting.application.integrations.google_time_recordings.GoogleTimeRecordingEntryDto;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+
+/**
+ * For ease of use and to have the full process up and running in one startup, the fake external timerecording system
+ * will be hosted as an endpoint inside the payroll system. In a normal world, this would be an outside system
+ * that will only be accessed but not hosted here.
+ * The classes used like {@link GoogleTimeRecordingEntryDto} should of course also not be coming from the
+ * application package of the internal application, but the platform should have their own classes respectively.
+ * In a real life example this would not be an option anyway. I just didn't want to copy them and have
+ * two identical classes lying around.
+ */
+@RestController
+@RequestMapping("externalapi/google/timerecordings")
+public class FakeGoogleTimeRecordingPlatform {
+
+    private final Logger LOGGER = LoggerFactory.getLogger(FakeGoogleTimeRecordingPlatform.class);
+
+    // temporarily holds timeEntries that can be pushed form the outside to simulate a timerecording system
+    // with new entries of different creation times
+    private final Set<GoogleTimeRecordingEntryDto> timeEntries = new TreeSet<>(Comparator
+            .comparing(GoogleTimeRecordingEntryDto::getCreationTime)
+            .thenComparing(GoogleTimeRecordingEntryDto::getEmployee)
+            .thenComparing(GoogleTimeRecordingEntryDto::getDay));
+
+    /**
+     * @param since starting time to get all newer timeentries
+     * @return time entries created since the given starting time
+     */
+    @GetMapping
+    public List<GoogleTimeRecordingEntryDto> getTimeEntryCreatedAfter(@RequestParam LocalDateTime since) {
+        LOGGER.info("FAKE GOOGLE TIME RECORDINGS - getting all time recording entries created after {}", since);
+        return timeEntries.stream().filter(e -> since.isBefore(e.getCreationTime())).toList();
+    }
+
+    /**
+     * this is just to fiddle with the platform to throw in fake new entries with a new creation time
+     * In a real life scenario these entries would come from the platform itself through user interaction and probably
+     * a different API, but it makes life easier for this fake platform
+     * @param newTimeEntries
+     * @return the newly created time entries
+     */
+    @PostMapping
+    public List<GoogleTimeRecordingEntryDto> addTempTimeEntries(@RequestBody List<GoogleTimeRecordingEntryDto> newTimeEntries) {
+        LocalDateTime creationTime = LocalDateTime.now();
+        LOGGER.info("FAKE GOOGLE TIME RECORDINGS - adding {} new time recording entries with creation time {} ", newTimeEntries.size(), creationTime);
+        newTimeEntries.forEach(e -> {
+            e.setCreationTime(creationTime);
+            timeEntries.add(e);
+        });
+        return newTimeEntries;
+    }
+}

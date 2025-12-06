@@ -8,7 +8,7 @@
     <!-- Console appender (pretty and colored) -->
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <Pattern>%date{"yyyy-MM-dd HH:mm:ss.SSS", "Europe/London"} %highlight(%-5level) %yellow(%logger{36}) - %msg%n%throwable</Pattern>
+            <Pattern>%date{"yyyy-MM-dd HH:mm:ss.SSS", "Europe/London"} %highlight(%-5level) %yellow(%logger{36}@%method\(%line\)) - %msg%n%throwable</Pattern>
 
         </encoder>
     </appender>

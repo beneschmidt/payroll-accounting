@@ -1,6 +1,7 @@
 package com.schmidt.benedikt.payroll_accounting.security;
 
 import com.schmidt.benedikt.payroll_accounting.config.filter.JwtAuthenticationFilter;
+import com.schmidt.benedikt.payroll_accounting.fake_platform.security.GoogleTimeRecordingsApiKeyFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -31,8 +32,8 @@ public class SecurityConfig {
                 .cors(cors -> {})
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // for the internally running fake external api, authorization
-                        // runs through an ApiKeyFilter
+                        // for the internally running fake external api, authorization runs through an ApiKeyFilter
+                        // this is just for the fake platform to not require user authentication
                         .requestMatchers("/externalapi/**").permitAll()
                         // open endpoints (login, register, token refresh...)
                         .requestMatchers("/api/auth/**").permitAll()

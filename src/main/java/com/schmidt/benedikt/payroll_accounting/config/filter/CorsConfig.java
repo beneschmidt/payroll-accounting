@@ -24,11 +24,4 @@ public class CorsConfig {
 
         return new CorsFilter(source);
     }
-
-//    @Bean
-//    public FilterRegistrationBean<CorsFilter> corsFilterRegistration(CorsFilter filter) {
-//        FilterRegistrationBean<CorsFilter> reg = new FilterRegistrationBean<>(filter);
-//        reg.setOrder(Ordered.HIGHEST_PRECEDENCE); // run BEFORE Spring Security
-//        return reg;
-//    }
 }

@@ -1,8 +1,8 @@
 package com.schmidt.benedikt.payroll_accounting.config.filter;
 
-import com.schmidt.benedikt.payroll_accounting.domain.Usr;
-import com.schmidt.benedikt.payroll_accounting.service.UsrService;
-import com.schmidt.benedikt.payroll_accounting.service.auth.JwtService;
+import com.schmidt.benedikt.payroll_accounting.domain.usr.Usr;
+import com.schmidt.benedikt.payroll_accounting.domain.usr.UsrService;
+import com.schmidt.benedikt.payroll_accounting.security.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

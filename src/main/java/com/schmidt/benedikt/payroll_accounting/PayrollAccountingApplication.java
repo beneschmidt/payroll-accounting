@@ -1,12 +1,14 @@
 package com.schmidt.benedikt.payroll_accounting;
 
-import com.schmidt.benedikt.payroll_accounting.config.external.GoogleTimeRecordingsProperties;
+import com.schmidt.benedikt.payroll_accounting.config.application.integrations.GoogleTimeRecordingsProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
 @EnableConfigurationProperties(GoogleTimeRecordingsProperties.class)
+@EnableScheduling
 public class PayrollAccountingApplication {
 
 	public static void main(String[] args) {
