@@ -1,6 +1,7 @@
 package com.schmidt.benedikt.payroll_accounting.application.timesheet;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.schmidt.benedikt.payroll_accounting.application.timesheet.annotation.ValidTimesheetEntryDto;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.Duration;
@@ -16,6 +17,7 @@ import java.time.LocalTime;
  * @param pause
  * @param hours
  */
+@ValidTimesheetEntryDto
 public record TimesheetEntryDto(
         @NotNull
         LocalDate day,

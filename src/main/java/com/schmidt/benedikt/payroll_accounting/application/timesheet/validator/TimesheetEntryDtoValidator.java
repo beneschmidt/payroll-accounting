@@ -1,0 +1,39 @@
+package com.schmidt.benedikt.payroll_accounting.application.timesheet.validator;
+
+import com.schmidt.benedikt.payroll_accounting.application.timesheet.TimesheetEntryDto;
+import com.schmidt.benedikt.payroll_accounting.application.timesheet.annotation.ValidTimesheetEntryDto;
+import jakarta.validation.ConstraintValidator;
+import jakarta.validation.ConstraintValidatorContext;
+
+import java.time.LocalTime;
+
+public class TimesheetEntryDtoValidator implements ConstraintValidator<ValidTimesheetEntryDto, TimesheetEntryDto> {
+
+    @Override
+    public boolean isValid(TimesheetEntryDto dto, ConstraintValidatorContext context) {
+        // @NotNull will handle it
+        if (dto == null) return true;
+
+        LocalTime start = dto.start();
+        LocalTime end = dto.end();
+
+        // @NotNull will handle it
+        if (start == null || end == null) {
+            return true;
+        }
+
+        boolean valid = true;
+
+        // validate that start <= end
+        if (!start.isBefore(end)) {
+            context.disableDefaultConstraintViolation();
+            context.buildConstraintViolationWithTemplate("Start time must be before or equal to end time")
+                    .addPropertyNode("start")
+                    .addConstraintViolation();
+            valid = false;
+        }
+
+        return valid;
+    }
+}
+

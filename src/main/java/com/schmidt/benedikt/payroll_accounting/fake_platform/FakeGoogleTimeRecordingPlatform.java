@@ -1,6 +1,7 @@
 package com.schmidt.benedikt.payroll_accounting.fake_platform;
 
 import com.schmidt.benedikt.payroll_accounting.application.integrations.google_time_recordings.GoogleTimeRecordingEntryDto;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;
@@ -39,7 +40,7 @@ public class FakeGoogleTimeRecordingPlatform {
      * @return time entries created since the given starting time
      */
     @GetMapping
-    public List<GoogleTimeRecordingEntryDto> getTimeEntryCreatedAfter(@RequestParam LocalDateTime since) {
+    public List<GoogleTimeRecordingEntryDto> getTimeEntryCreatedAfter(@Valid @RequestParam LocalDateTime since) {
         LOGGER.info("FAKE GOOGLE TIME RECORDINGS - getting all time recording entries created after {}", since);
         return timeEntries.stream().filter(e -> since.isBefore(e.getCreationTime())).toList();
     }
@@ -52,7 +53,7 @@ public class FakeGoogleTimeRecordingPlatform {
      * @return the newly created time entries
      */
     @PostMapping
-    public List<GoogleTimeRecordingEntryDto> addTempTimeEntries(@RequestBody List<GoogleTimeRecordingEntryDto> newTimeEntries) {
+    public List<GoogleTimeRecordingEntryDto> addTempTimeEntries(@Valid @RequestBody List<GoogleTimeRecordingEntryDto> newTimeEntries) {
         LocalDateTime creationTime = LocalDateTime.now();
         LOGGER.info("FAKE GOOGLE TIME RECORDINGS - adding {} new time recording entries with creation time {} ", newTimeEntries.size(), creationTime);
         newTimeEntries.forEach(e -> {
