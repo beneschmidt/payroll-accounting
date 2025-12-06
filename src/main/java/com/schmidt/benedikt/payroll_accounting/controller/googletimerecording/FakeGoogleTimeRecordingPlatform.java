@@ -45,7 +45,6 @@ public class FakeGoogleTimeRecordingPlatform {
         log.info("FAKE GOOGLE TIME RECORDINGS - adding {} new time recording entries with creation time {} ", newTimeEntries.size(), creationTime);
         newTimeEntries.forEach(e -> {
             e.setCreationTime(creationTime);
-            e.setClient(GOOGLE_CLIENT);
             timeEntries.add(e);
         });
         return newTimeEntries;

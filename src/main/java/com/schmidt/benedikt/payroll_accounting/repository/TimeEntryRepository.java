@@ -12,13 +12,13 @@ public interface TimeEntryRepository extends JpaRepository<TimeEntry, Long> {
 
     @Query("""
             SELECT t FROM TimeEntry t
-            WHERE (:client IS NULL OR t.client = :client)
+            WHERE (:clientName IS NULL OR t.client.name = :clientName)
               AND (:employee IS NULL OR t.employee = :employee)
               AND (t.day >= COALESCE(:startDay, t.day))
               AND (t.day <= COALESCE(:endDay, t.day))
             """)
     List<TimeEntry> search(
-            @Param("client") String client,
+            @Param("clientName") String clientName,
             @Param("employee") Integer employee,
             @Param("startDay") LocalDate startDay,
             @Param("endDay") LocalDate endDay

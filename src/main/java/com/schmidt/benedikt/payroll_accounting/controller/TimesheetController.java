@@ -37,4 +37,11 @@ public class TimesheetController {
         return timeEntryService.searchMonthlyTimesheet(client, employee, month);
     }
 
+
+    // only while implementing
+    @PostMapping("/clean")
+    public void cleanTimeEntries() {
+        timeEntryService.cleanTimeEntries();
+    }
+
 }

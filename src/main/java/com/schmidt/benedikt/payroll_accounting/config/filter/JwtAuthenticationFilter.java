@@ -1,7 +1,7 @@
 package com.schmidt.benedikt.payroll_accounting.config.filter;
 
 import com.schmidt.benedikt.payroll_accounting.domain.Usr;
-import com.schmidt.benedikt.payroll_accounting.repository.UsrRepository;
+import com.schmidt.benedikt.payroll_accounting.service.UsrService;
 import com.schmidt.benedikt.payroll_accounting.service.auth.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -24,11 +24,11 @@ import java.util.List;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
-    private final UsrRepository usrRepository;
+    private final UsrService usrService;
 
-    public JwtAuthenticationFilter(JwtService jwtService, UsrRepository usrRepository) {
+    public JwtAuthenticationFilter(JwtService jwtService, UsrService usrService) {
         this.jwtService = jwtService;
-        this.usrRepository = usrRepository;
+        this.usrService = usrService;
     }
 
     @Override
@@ -52,8 +52,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         if (usrname != null && client != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             // usr needs to exist in the database
-            Usr user = usrRepository.findByClientAndUsrname(client, usrname)
-                    .orElse(null);
+            Usr user = usrService.getUsr(client, usrname).orElse(null);
 
             if (user != null && jwtService.isTokenValid(token, user)) {
                 UsernamePasswordAuthenticationToken auth =

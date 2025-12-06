@@ -1,12 +1,15 @@
 package com.schmidt.benedikt.payroll_accounting.service;
 
+import com.schmidt.benedikt.payroll_accounting.domain.Client;
 import com.schmidt.benedikt.payroll_accounting.domain.TimeEntry;
+import com.schmidt.benedikt.payroll_accounting.domain.Usr;
 import com.schmidt.benedikt.payroll_accounting.dto.TimesheetDto;
 import com.schmidt.benedikt.payroll_accounting.dto.external.GoogleRecordingEntryDto;
 import com.schmidt.benedikt.payroll_accounting.mapper.TimesheetMapper;
 import com.schmidt.benedikt.payroll_accounting.mapper.external.GoogleRecordingEntryMapper;
 import com.schmidt.benedikt.payroll_accounting.repository.TimeEntryRepository;
 import com.schmidt.benedikt.payroll_accounting.utils.Plogger;
+import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,17 +26,17 @@ public class TimeEntryService {
     private static final Plogger log = Plogger.get();
 
     private final TimeEntryRepository repository;
-
     private final TimesheetMapper timesheetMapper;
     private final GoogleRecordingEntryMapper googleRecordingEntryMapper;
-
     private final MonthlyEntriesLockManager monthlyEntriesLockManager;
+    private final EntityManager entityManager;
 
-    public TimeEntryService(TimeEntryRepository repository, TimesheetMapper timesheetMapper, GoogleRecordingEntryMapper googleRecordingEntryMapper, MonthlyEntriesLockManager monthlyEntriesLockManager) {
+    public TimeEntryService(TimeEntryRepository repository, TimesheetMapper timesheetMapper, GoogleRecordingEntryMapper googleRecordingEntryMapper, MonthlyEntriesLockManager monthlyEntriesLockManager, EntityManager entityManager) {
         this.repository = repository;
         this.timesheetMapper = timesheetMapper;
         this.googleRecordingEntryMapper = googleRecordingEntryMapper;
         this.monthlyEntriesLockManager = monthlyEntriesLockManager;
+        this.entityManager = entityManager;
     }
 
     /**
@@ -45,7 +48,6 @@ public class TimeEntryService {
         if (timesheets == null || timesheets.isEmpty()) {
             return List.of();
         }
-
 
         List<TimesheetDto> savedTimesheets = new ArrayList<>();
         for (TimesheetDto sheet : timesheets) {
@@ -61,7 +63,9 @@ public class TimeEntryService {
     public TimesheetDto create(TimesheetDto dto) {
         log.info("saving {} timeentries of timesheet for month {}", dto.entries().size(), dto.month());
 
-        List<TimeEntry> timeEntries = timesheetMapper.fromDto(dto);
+        Client clientRef = entityManager.getReference(Client.class, dto.client());
+        Usr usrRef = entityManager.getReference(Usr.class, dto.user());
+        List<TimeEntry> timeEntries = timesheetMapper.fromDto(dto, clientRef, usrRef);
 
         MonthlyEntriesKey key = new MonthlyEntriesKey(dto.client(), dto.employee(), dto.month());
         List<TimeEntry> saved = this.saveMonthlyTimeEntriesLocked(key, timeEntries);
@@ -79,36 +83,43 @@ public class TimeEntryService {
         log.info("searching for client {}, employee {}, month {}", client, employee, month);
         List<TimeEntry> timeEntries = repository.search(client, employee, month.atDay(1), month.atEndOfMonth());
         return timesheetMapper.toDto(timeEntries);
+    }
 
+    public void cleanTimeEntries() {
+        log.info("cleaning all timeentries!!");
+        repository.deleteAll();
     }
 
 
     /**
      * tries to save time recording entries from the external google system
+     *
      * @param timeRecordingEntries
      */
     public void processImportedGoogleEntries(List<GoogleRecordingEntryDto> timeRecordingEntries) {
-        List<TimeEntry> timeEntries = timeRecordingEntries.stream().map(googleRecordingEntryMapper::fromDto).toList();
+        Client clientRef = entityManager.getReference(Client.class, "google");
+        List<TimeEntry> timeEntries = timeRecordingEntries.stream().map(dto -> {
+            return googleRecordingEntryMapper.fromDto(dto, clientRef);
+        }).toList();
 
         // these timeentries can be wildly mixed for employee and day
         // in order to safely store them in the DB, they need to be grouped for the respective key to save them in chunks
 
         Map<MonthlyEntriesKey, List<TimeEntry>> groupedTimeEntries = timeEntries
                 .stream()
-                .collect(Collectors.groupingBy(timeEntry
-                        -> new MonthlyEntriesKey(timeEntry.getClient(), timeEntry.getEmployee(), YearMonth.from(timeEntry.getDay()))));
+                .collect(Collectors.groupingBy(MonthlyEntriesKey::fromTimeEntry));
 
         for (Map.Entry<MonthlyEntriesKey, List<TimeEntry>> entry : groupedTimeEntries.entrySet()) {
             List<TimeEntry> saved = this.saveMonthlyTimeEntriesLocked(entry.getKey(), entry.getValue());
         }
     }
 
-
     /**
      * function uses a lock on a {@link MonthlyEntriesKey} to make sure multiple save calls of entries with the same
      * decisive characteristics don't interfere with each other. If the function is called multiple times for the same key,
      * the lock will block until previous calls are finished.
-     * @param key the locking key
+     *
+     * @param key         the locking key
      * @param timeEntries
      * @return all saved entries
      */
@@ -125,6 +136,4 @@ public class TimeEntryService {
             lock.unlock();
         }
     }
-
-
 }

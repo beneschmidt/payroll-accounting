@@ -1,5 +1,6 @@
 package com.schmidt.benedikt.payroll_accounting.domain;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -11,12 +12,12 @@ import java.time.LocalDateTime;
  * know which data was already pulled, even after a reboot
  */
 @Entity
-@Table(name = "external_sync_time")
+@Table(name="external_sync_times")
 public class ExternalSyncTime {
 
     @Id
     private String system;
-
+    @Column(nullable = false)
     private LocalDateTime syncTime;
 
     public String getSystem() {

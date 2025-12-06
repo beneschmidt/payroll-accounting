@@ -38,15 +38,13 @@ public class GoogleTimeRecordingsApiKeyFilter extends OncePerRequestFilter {
 
             String apiKey = request.getHeader(API_KEY_HEADER);
             if (apiKey == null || !apiKey.equals(properties.apiKey())) {
+                log.debug("API Key invalid");
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 response.getWriter().write("Invalid API key");
                 return;
             }
-            log.debug("API Key looking good");
+            log.debug("API Key valid");
         }
-
-        log.info("request went through: {}", request.getRequestURI());
-        log.info("auth: {}", request.getHeader("Authorization"));
 
         filterChain.doFilter(request, response);
     }

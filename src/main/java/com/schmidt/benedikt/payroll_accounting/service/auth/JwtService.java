@@ -33,7 +33,7 @@ public class JwtService {
 
         return Jwts.builder()
                 .subject(user.getUsrname())
-                .claim("client", user.getClient())
+                .claim("client", user.getClient().getName())
                 .issuedAt(now)
                 .expiration(expiry)
                 .signWith(key)

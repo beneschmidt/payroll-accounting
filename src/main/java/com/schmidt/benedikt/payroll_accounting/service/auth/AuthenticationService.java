@@ -1,29 +1,36 @@
 package com.schmidt.benedikt.payroll_accounting.service.auth;
 
+import com.schmidt.benedikt.payroll_accounting.domain.Client;
 import com.schmidt.benedikt.payroll_accounting.domain.Usr;
 import com.schmidt.benedikt.payroll_accounting.repository.UsrRepository;
+import com.schmidt.benedikt.payroll_accounting.service.UsrService;
 import com.schmidt.benedikt.payroll_accounting.utils.Plogger;
+import jakarta.persistence.EntityManager;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
 public class AuthenticationService {
 
+    private final EntityManager entityManager;
     private final UsrRepository usrRepository;
+    private final UsrService usrService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private static final Plogger log = Plogger.get();
 
-    public AuthenticationService(UsrRepository usrRepository,
+    public AuthenticationService(EntityManager entityManager, UsrRepository usrRepository, UsrService usrService,
                                  PasswordEncoder passwordEncoder,
                                  JwtService jwtService) {
+        this.entityManager = entityManager;
         this.usrRepository = usrRepository;
+        this.usrService = usrService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
     }
 
     public String login(String client, String usrname, String rawPassword) {
-        Usr user = usrRepository.findByClientAndUsrname(client, usrname)
+        Usr user =usrService.getUsr(client, usrname)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         if (!passwordEncoder.matches(rawPassword, user.getPassword())) {
@@ -37,10 +44,13 @@ public class AuthenticationService {
 
     public Usr register(String client, String usrname, String password) {
         Usr usr = new Usr();
-        usr.setClient(client);
+        Client clientRef = entityManager.getReference(Client.class, client);
+        usr.setClient(clientRef);
         usr.setUsrname(usrname);
         String hash = passwordEncoder.encode(password);
         usr.setPassword(hash);
+
+        // TODO not sure if here or usrservice
 
         return usrRepository.save(usr);
     }

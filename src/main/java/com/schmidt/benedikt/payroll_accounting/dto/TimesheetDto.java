@@ -1,5 +1,10 @@
 package com.schmidt.benedikt.payroll_accounting.dto;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
 import java.time.YearMonth;
 import java.util.List;
 
@@ -12,10 +17,23 @@ import java.util.List;
  * @param entries
  */
 public record TimesheetDto(
+
+        @NotNull
+        @NotBlank
         String client,
+
+        @NotNull
+        @Positive
         Integer employee,
-        Integer user,
+
+        @NotNull
+        @Positive
+        Long user,
+
+        @NotNull
         YearMonth month,
+
+        @Valid
         List<TimesheetEntryDto> entries
 ) {
 }

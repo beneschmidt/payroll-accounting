@@ -14,15 +14,28 @@ public class TimeEntry {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String client;
-    private Integer usr;
+
+    @ManyToOne
+    @JoinColumn(name = "client_name", nullable = false)
+    private Client client;
+
+    // in case of system transports, mapping the usr might not be possible
+    @ManyToOne
+    @JoinColumn(name = "usr_id", nullable = true)
+    private Usr usr;
+
+    // this is currently not join to a user base, but should be to ensure integrity and map a name to the ID
+    @Column(nullable = false)
     private Integer employee;
+    @Column(nullable = false)
     private LocalDate day;
-    @Column(name = "start_time")
+    @Column(name = "start_time", nullable = false)
     private LocalTime startTime;
-    @Column(name = "end_time")
+    @Column(name = "end_time", nullable = false)
     private LocalTime endTime;
+    @Column(nullable = false)
     private Duration pause;
+    @Column(nullable = false)
     private Double hours;
 
 
@@ -34,19 +47,19 @@ public class TimeEntry {
         this.id = id;
     }
 
-    public String getClient() {
+    public Client getClient() {
         return client;
     }
 
-    public void setClient(String client) {
+    public void setClient(Client client) {
         this.client = client;
     }
 
-    public Integer getUsr() {
+    public Usr getUsr() {
         return usr;
     }
 
-    public void setUsr(Integer usr) {
+    public void setUsr(Usr usr) {
         this.usr = usr;
     }
 

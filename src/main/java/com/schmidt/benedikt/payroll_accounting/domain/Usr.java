@@ -2,6 +2,12 @@ package com.schmidt.benedikt.payroll_accounting.domain;
 
 import jakarta.persistence.*;
 
+/**
+ * entity for application users that are able to log into the system, therefore usrname and password are always required.
+ * It does not store employees that can be joined in time entries, this should be done in a separate table.
+ * Alternatively this table could be extended by necessary information like a role or just a flag if the user is
+ * able to login to separate users that can call functionality from users that can only be referenced.
+ */
 @Entity
 @Table(name = "usrs",
         uniqueConstraints = @UniqueConstraint(columnNames = {"client", "usrname"}))
@@ -11,8 +17,12 @@ public class Usr {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String client;
+    @ManyToOne
+    @JoinColumn(name="client_name", nullable = false)
+    private Client client;
+    @Column(nullable = false)
     private String usrname;
+    @Column(nullable = false)
     private String password; // hashed
 
     public Long getId() {
@@ -23,11 +33,11 @@ public class Usr {
         this.id = id;
     }
 
-    public String getClient() {
+    public Client getClient() {
         return client;
     }
 
-    public void setClient(String client) {
+    public void setClient(Client client) {
         this.client = client;
     }
 

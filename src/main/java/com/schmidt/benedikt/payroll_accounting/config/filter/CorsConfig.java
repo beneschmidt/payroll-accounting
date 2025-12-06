@@ -1,9 +1,7 @@
-package com.schmidt.benedikt.payroll_accounting.config;
+package com.schmidt.benedikt.payroll_accounting.config.filter;
 
-import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.Ordered;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
@@ -27,10 +25,10 @@ public class CorsConfig {
         return new CorsFilter(source);
     }
 
-    @Bean
-    public FilterRegistrationBean<CorsFilter> corsFilterRegistration(CorsFilter filter) {
-        FilterRegistrationBean<CorsFilter> reg = new FilterRegistrationBean<>(filter);
-        reg.setOrder(Ordered.HIGHEST_PRECEDENCE); // run BEFORE Spring Security
-        return reg;
-    }
+//    @Bean
+//    public FilterRegistrationBean<CorsFilter> corsFilterRegistration(CorsFilter filter) {
+//        FilterRegistrationBean<CorsFilter> reg = new FilterRegistrationBean<>(filter);
+//        reg.setOrder(Ordered.HIGHEST_PRECEDENCE); // run BEFORE Spring Security
+//        return reg;
+//    }
 }
