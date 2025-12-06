@@ -15,10 +15,11 @@ import java.util.TreeSet;
  * For ease of use and to have the full process up and running in one startup, the fake external timerecording system
  * will be hosted as an endpoint inside the payroll system. In a normal world, this would be an outside system
  * that will only be accessed but not hosted here.
- * The classes used like {@link GoogleTimeRecordingEntryDto} should of course also not be coming from the
- * application package of the internal application, but the platform should have their own classes respectively.
- * In a real life example this would not be an option anyway. I just didn't want to copy them and have
- * two identical classes lying around.
+ * The classes used like {@link GoogleTimeRecordingEntryDto} and structures like Filters and
+ * {@link com.schmidt.benedikt.payroll_accounting.common.exception.GlobalExceptionHandler} should of
+ * course also not be coming from the application package of the internal application, the platform should have
+ * their own classes respectively. In a real life example this would not be an option anyway.
+ * I just didn't want to copy them and have two identical classes lying around.
  */
 @RestController
 @RequestMapping("externalapi/google/timerecordings")

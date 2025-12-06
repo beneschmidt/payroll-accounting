@@ -1,5 +1,6 @@
 package com.schmidt.benedikt.payroll_accounting.application.timesheet;
 
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.YearMonth;
@@ -16,7 +17,7 @@ public class TimesheetController {
     }
 
     @PostMapping
-    public TimesheetDto create(@RequestBody TimesheetDto timesheetDto) {
+    public TimesheetDto create(@Valid @RequestBody TimesheetDto timesheetDto) {
         return timesheetService.createTimesheet(timesheetDto);
     }
 
