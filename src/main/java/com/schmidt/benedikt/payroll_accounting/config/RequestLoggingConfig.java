@@ -1,4 +1,4 @@
-package com.schmidt.benedikt.payroll_accounting.config.filter;
+package com.schmidt.benedikt.payroll_accounting.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.CommonsRequestLoggingFilter;
 
 @Component
-public class LoggingFilter {
+public class RequestLoggingConfig {
 
     @Bean
     public CommonsRequestLoggingFilter requestLoggingFilter(

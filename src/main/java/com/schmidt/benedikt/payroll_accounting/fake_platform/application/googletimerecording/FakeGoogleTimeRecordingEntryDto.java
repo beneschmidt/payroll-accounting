@@ -1,4 +1,4 @@
-package com.schmidt.benedikt.payroll_accounting.fake_platform;
+package com.schmidt.benedikt.payroll_accounting.fake_platform.application.googletimerecording;
 
 import java.time.Duration;
 import java.time.LocalDate;

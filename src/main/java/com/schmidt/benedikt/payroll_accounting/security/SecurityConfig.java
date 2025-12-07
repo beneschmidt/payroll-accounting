@@ -1,6 +1,5 @@
 package com.schmidt.benedikt.payroll_accounting.security;
 
-import com.schmidt.benedikt.payroll_accounting.config.filter.JwtAuthenticationFilter;
 import com.schmidt.benedikt.payroll_accounting.fake_platform.security.GoogleTimeRecordingsApiKeyFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
