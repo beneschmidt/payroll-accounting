@@ -9,7 +9,7 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.schmidt.benedikt</groupId>
-	<artifactId>payroll-accounting</artifactId>
+	<artifactId>payroll_accounting</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>payroll-accounting</name>
 	<description>Payroll application with API for monthly timesheets and external sync access</description>
