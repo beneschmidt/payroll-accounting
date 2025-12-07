@@ -1,10 +1,12 @@
 package com.schmidt.benedikt.payroll_accounting.application.auth;
 
+import com.schmidt.benedikt.payroll_accounting.application.auth.exception.InvalidCredentialsException;
 import com.schmidt.benedikt.payroll_accounting.domain.client.Client;
 import com.schmidt.benedikt.payroll_accounting.domain.usr.Usr;
 import com.schmidt.benedikt.payroll_accounting.domain.usr.UsrRepository;
 import com.schmidt.benedikt.payroll_accounting.domain.usr.UsrService;
 import com.schmidt.benedikt.payroll_accounting.security.JwtService;
+import com.schmidt.benedikt.payroll_accounting.security.JwtToken;
 import jakarta.persistence.EntityManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,29 +21,31 @@ public class AuthenticationService {
     private final UsrService usrService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final LoginResponseMapper loginResponseMapper;
     private static final Logger LOGGER = LoggerFactory.getLogger(AuthenticationService.class);
 
     public AuthenticationService(EntityManager entityManager, UsrRepository usrRepository, UsrService usrService,
                                  PasswordEncoder passwordEncoder,
-                                 JwtService jwtService) {
+                                 JwtService jwtService, LoginResponseMapper loginResponseMapper) {
         this.entityManager = entityManager;
         this.usrRepository = usrRepository;
         this.usrService = usrService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.loginResponseMapper = loginResponseMapper;
     }
 
-    public String login(String client, String usrname, String rawPassword) {
-        Usr user = usrService.getUsr(client, usrname)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+    public LoginResponseDto login(LoginRequestDto request) {
+        Usr user = usrService.getUsr(request.client(), request.usrname())
+                .orElseThrow(InvalidCredentialsException::new);
 
-        if (!passwordEncoder.matches(rawPassword, user.getPassword())) {
-            throw new RuntimeException("Invalid password");
+        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
+            throw new InvalidCredentialsException();
         }
 
-        String token = jwtService.generateToken(user);
-        LOGGER.info("user {} logged in", usrname);
-        return token;
+        JwtToken token = jwtService.generateToken(user);
+        LOGGER.info("successfully logged in usr {}", request.usrname());
+        return loginResponseMapper.toDto(token);
     }
 
 

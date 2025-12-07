@@ -1,5 +1,6 @@
 package com.schmidt.benedikt.payroll_accounting.application.auth;
 
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -7,21 +8,21 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/auth")
-public class AuthController {
+public class AuthenticationController {
 
     private final AuthenticationService authenticationService;
 
-    public AuthController(AuthenticationService authenticationService) {
+    public AuthenticationController(AuthenticationService authenticationService) {
         this.authenticationService = authenticationService;
     }
 
     @PostMapping("/login")
-    public String login(@RequestBody LoginRequest request) {
-        return authenticationService.login(request.client(), request.usrname(), request.password());
+    public LoginResponseDto login(@Valid @RequestBody LoginRequestDto request) {
+        return authenticationService.login(request);
     }
 
     @PostMapping("/register")
-    public String register(@RequestBody LoginRequest request) {
+    public String register(@Valid @RequestBody LoginRequestDto request) {
         return authenticationService.register(request.client(), request.usrname(), request.password()).getUsrname();
     }
 }

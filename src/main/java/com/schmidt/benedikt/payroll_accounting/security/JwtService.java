@@ -25,19 +25,20 @@ public class JwtService {
     @Value("${jwt.expiration}")
     private long expirationMs;
 
-    public String generateToken(Usr user) {
+    public JwtToken generateToken(Usr user) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + expirationMs);
 
         SecretKey key = getSecretKey();
 
-        return Jwts.builder()
+        String token = Jwts.builder()
                 .subject(user.getUsrname())
                 .claim("client", user.getClient().getName())
                 .issuedAt(now)
                 .expiration(expiry)
                 .signWith(key)
                 .compact();
+        return new JwtToken(token,  expirationMs, "Bearer");
     }
 
     public String extractUsrname(String token) {

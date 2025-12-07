@@ -1,6 +1,7 @@
 package com.schmidt.benedikt.payroll_accounting.common.exception;
 
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
+import com.schmidt.benedikt.payroll_accounting.application.auth.exception.InvalidCredentialsException;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -134,6 +135,13 @@ public class GlobalExceptionHandler {
             }
         }
         return "unknown";
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ApiError> handleGeneralError(InvalidCredentialsException ex) {
+        LOGGER.error("Login not possible: {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(ApiError.of(HttpStatus.UNAUTHORIZED, ex.getMessage()));
     }
 
 
