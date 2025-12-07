@@ -7,6 +7,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
@@ -22,6 +24,8 @@ import java.util.List;
  */
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
     private final JwtService jwtService;
     private final UsrService usrService;
@@ -46,19 +50,25 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
+        // if any JWT token check from here on redeems the token as unusable
+        // (expired, invalid signature, malformed, etc) an exception will be thrown and spring will do the rest
+
+
         String token = header.substring(7);
         String usrname = jwtService.extractUsrname(token);
         String client = jwtService.extractClaim(token, "client");
 
         if (usrname != null && client != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            // usr needs to exist in the database
-            Usr user = usrService.getUsr(client, usrname).orElse(null);
+            // usr needs to exist in the database, otherwise no authentication will be provided, spring will do the rest
+            Usr usr = usrService.getUsr(client, usrname).orElse(null);
 
-            if (user != null && jwtService.isTokenValid(token, user)) {
+            if (usr != null && jwtService.isTokenValid(token, usr)) {
                 UsernamePasswordAuthenticationToken auth =
                         new UsernamePasswordAuthenticationToken(usrname, null, List.of());
                 auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(auth);
+            } else {
+                LOGGER.warn("User tried to access with a token signed by a usrname not existing in the database!");
             }
         }
 

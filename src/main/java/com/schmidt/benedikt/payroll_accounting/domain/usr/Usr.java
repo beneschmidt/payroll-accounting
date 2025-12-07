@@ -11,7 +11,7 @@ import jakarta.persistence.*;
  */
 @Entity
 @Table(name = "usrs",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"client", "usrname"}))
+        uniqueConstraints = @UniqueConstraint(columnNames = {"client_name", "usrname"}))
 public class Usr {
 
     @Id

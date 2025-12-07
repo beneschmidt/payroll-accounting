@@ -42,13 +42,15 @@ public class GoogleTimeRecordingsApiKeyFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         // only used for the fake time recordings platform that in this example runs in the same app
+        // api keys will at this time therefore only be checked if the requested API matches the
+        // fake API url
         if (request.getRequestURI().startsWith(GOOGLE_EXTERNAL_API)) {
 
             LOGGER.debug("checking API key for call");
 
             String apiKey = request.getHeader(API_KEY_HEADER);
             if (apiKey == null || !apiKey.equals(properties.apiKey())) {
-                LOGGER.debug("API Key invalid");
+                LOGGER.debug("Invalid API key");
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 response.getWriter().write("Invalid API key");
                 return;

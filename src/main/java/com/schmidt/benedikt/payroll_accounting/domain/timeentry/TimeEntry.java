@@ -10,7 +10,7 @@ import java.time.LocalTime;
 
 @Entity
 @Table(name = "time_entries",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"client", "employee", "day"}))
+        uniqueConstraints = @UniqueConstraint(columnNames = {"client_name", "employee", "day"}))
 public class TimeEntry {
 
     @Id
@@ -21,12 +21,12 @@ public class TimeEntry {
     @JoinColumn(name = "client_name", nullable = false)
     private Client client;
 
-    // in case of system transports, mapping the usr might not be possible
+    // in case of system transports, mapping the usr might not be possible, nullable stays true
     @ManyToOne
     @JoinColumn(name = "usr_id")
     private Usr usr;
 
-    // this is currently not join to a user base, but should be to ensure integrity and map a name to the ID
+    // this is currently not joined to a user base, but should be to ensure integrity and map a name to the ID
     @Column(nullable = false)
     private Integer employee;
     @Column(nullable = false)

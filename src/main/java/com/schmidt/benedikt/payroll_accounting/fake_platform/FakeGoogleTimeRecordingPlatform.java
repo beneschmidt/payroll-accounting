@@ -1,7 +1,6 @@
 package com.schmidt.benedikt.payroll_accounting.fake_platform;
 
 import com.schmidt.benedikt.payroll_accounting.application.integrations.google_time_recordings.GoogleTimeRecordingEntryDto;
-import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;
@@ -30,17 +29,17 @@ public class FakeGoogleTimeRecordingPlatform {
 
     // temporarily holds timeEntries that can be pushed form the outside to simulate a timerecording system
     // with new entries of different creation times
-    private final Set<GoogleTimeRecordingEntryDto> timeEntries = new TreeSet<>(Comparator
-            .comparing(GoogleTimeRecordingEntryDto::getCreationTime)
-            .thenComparing(GoogleTimeRecordingEntryDto::getEmployee)
-            .thenComparing(GoogleTimeRecordingEntryDto::getDay));
+    private final Set<FakeGoogleTimeRecordingEntryDto> timeEntries = new TreeSet<>(Comparator
+            .comparing(FakeGoogleTimeRecordingEntryDto::getCreationTime)
+            .thenComparing(FakeGoogleTimeRecordingEntryDto::getEmployee)
+            .thenComparing(FakeGoogleTimeRecordingEntryDto::getDay));
 
     /**
      * @param since starting time to get all newer timeentries
      * @return time entries created since the given starting time
      */
     @GetMapping
-    public List<GoogleTimeRecordingEntryDto> getTimeEntryCreatedAfter(@Valid @RequestParam LocalDateTime since) {
+    public List<FakeGoogleTimeRecordingEntryDto> getTimeEntryCreatedAfter(@RequestParam LocalDateTime since) {
         LOGGER.info("FAKE GOOGLE TIME RECORDINGS - getting all time recording entries created after {}", since);
         return timeEntries.stream().filter(e -> since.isBefore(e.getCreationTime())).toList();
     }
@@ -53,7 +52,7 @@ public class FakeGoogleTimeRecordingPlatform {
      * @return the newly created time entries
      */
     @PostMapping
-    public List<GoogleTimeRecordingEntryDto> addTempTimeEntries(@Valid @RequestBody List<GoogleTimeRecordingEntryDto> newTimeEntries) {
+    public List<FakeGoogleTimeRecordingEntryDto> addTempTimeEntries(@RequestBody List<FakeGoogleTimeRecordingEntryDto> newTimeEntries) {
         LocalDateTime creationTime = LocalDateTime.now();
         LOGGER.info("FAKE GOOGLE TIME RECORDINGS - adding {} new time recording entries with creation time {} ", newTimeEntries.size(), creationTime);
         newTimeEntries.forEach(e -> {
@@ -62,4 +61,13 @@ public class FakeGoogleTimeRecordingPlatform {
         });
         return newTimeEntries;
     }
+
+    @DeleteMapping()
+    public void clear(){
+        LOGGER.info("FAKE GOOGLE TIME RECORDINGS - clearing the current list");
+        int size = timeEntries.size();
+        timeEntries.clear();
+        LOGGER.info("FAKE GOOGLE TIME RECORDINGS - cleared {} entries", size);
+    }
+
 }

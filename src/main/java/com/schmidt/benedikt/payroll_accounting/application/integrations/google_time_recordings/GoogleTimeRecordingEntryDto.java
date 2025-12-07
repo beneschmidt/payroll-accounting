@@ -1,5 +1,9 @@
 package com.schmidt.benedikt.payroll_accounting.application.integrations.google_time_recordings;
 
+import com.schmidt.benedikt.payroll_accounting.application.integrations.google_time_recordings.annotation.ValidGoogleTimeRecordingEntryDto;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -9,12 +13,21 @@ import java.time.LocalTime;
  * a simple day-based time recording entry that can be transferred individually without a surrounding monthly sheet.
  * This structure represents an external object, it is only consumed from this side
  */
+@ValidGoogleTimeRecordingEntryDto
 public class GoogleTimeRecordingEntryDto {
+
+    @NotNull
+    @Positive
     private Integer employee;
+    @NotNull
     private LocalDateTime creationTime;
+    @NotNull
     private LocalDate day;
+    @NotNull
     private LocalTime start;
+    @NotNull
     private LocalTime end;
+    @NotNull
     private Duration pause;
 
     public Integer getEmployee() {
@@ -67,7 +80,7 @@ public class GoogleTimeRecordingEntryDto {
 
     @Override
     public String toString() {
-        return "TimeEntryDto{" +
+        return "GoogleTimeRecordingEntryDto{" +
                 "employee=" + employee +
                 ", creationTime=" + creationTime +
                 ", day=" + day +

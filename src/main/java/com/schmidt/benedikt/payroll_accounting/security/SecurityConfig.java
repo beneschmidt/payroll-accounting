@@ -19,30 +19,35 @@ public class SecurityConfig {
 
     private final GoogleTimeRecordingsApiKeyFilter apiKeyFilter;
     private final JwtAuthenticationFilter jwtAuthFilter;
+    private final PayrollAccountingAuthenticationEntryPoint payrollAccountingAuthenticationEntryPoint;
 
-    public SecurityConfig(GoogleTimeRecordingsApiKeyFilter apiKeyFilter, JwtAuthenticationFilter jwtAuthFilter) {
+    public SecurityConfig(GoogleTimeRecordingsApiKeyFilter apiKeyFilter, JwtAuthenticationFilter jwtAuthFilter, PayrollAccountingAuthenticationEntryPoint payrollAccountingAuthenticationEntryPoint) {
         this.apiKeyFilter = apiKeyFilter;
         this.jwtAuthFilter = jwtAuthFilter;
+        this.payrollAccountingAuthenticationEntryPoint = payrollAccountingAuthenticationEntryPoint;
     }
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(AbstractHttpConfigurer::disable) // disable CSRF for APIs
-                .cors(cors -> {})
+                // disable CSRF for APIs
+                .csrf(AbstractHttpConfigurer::disable)
+                // cors will be handled by CorsFilter
+                .cors(cors -> {
+                })
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         // for the internally running fake external api, authorization runs through an ApiKeyFilter
                         // this is just for the fake platform to not require user authentication
                         .requestMatchers("/externalapi/**").permitAll()
-                        // open endpoints (login, register, token refresh...)
-                        .requestMatchers("/api/auth/**").permitAll()
                         // all currently internal calls should be authenticated
-                        .anyRequest().authenticated()   // allow all endpoints
+                        .requestMatchers("/api/auth/**").permitAll()
+                        // authenticate all other endpoints
+                        .anyRequest().authenticated()
                 )
                 .addFilterBefore(apiKeyFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
-
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(payrollAccountingAuthenticationEntryPoint));
         return http.build();
     }
 

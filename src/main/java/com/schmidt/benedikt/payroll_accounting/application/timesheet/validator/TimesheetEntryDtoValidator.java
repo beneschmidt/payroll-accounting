@@ -33,6 +33,8 @@ public class TimesheetEntryDtoValidator implements ConstraintValidator<ValidTime
             valid = false;
         }
 
+        // INFO: validation doesn't have to end here, more checks could be done
+
         return valid;
     }
 }

@@ -1,6 +1,5 @@
 package com.schmidt.benedikt.payroll_accounting.application.auth;
 
-import com.schmidt.benedikt.payroll_accounting.domain.usr.Usr;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,7 +21,7 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public Usr register(@RequestBody LoginRequest request) {
-        return authenticationService.register(request.client(), request.usrname(), request.password());
+    public String register(@RequestBody LoginRequest request) {
+        return authenticationService.register(request.client(), request.usrname(), request.password()).getUsrname();
     }
 }

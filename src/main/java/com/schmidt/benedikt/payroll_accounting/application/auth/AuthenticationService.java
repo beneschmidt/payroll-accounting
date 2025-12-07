@@ -54,8 +54,6 @@ public class AuthenticationService {
         String hash = passwordEncoder.encode(password);
         usr.setPassword(hash);
 
-        // TODO not sure if here or usrservice
-
         return usrRepository.save(usr);
     }
 }
