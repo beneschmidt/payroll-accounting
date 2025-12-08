@@ -10,10 +10,22 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+@Tag(
+        name = "Authentication API",
+        description = """
+                Authentication controller as an entry point to the normal API calls. All timesheet endpoints require authentication.
+                Users can authenticate themselves here, which will return a jwt token that can be used for subsequent
+                API calls.
+                
+                To make testing easier, a simple /register call is included to create users for a given
+                client, but it does not represent a real world implementation, it's just here to make things easier
+                """
+)
 @RestController
 @RequestMapping("/api/auth")
 public class AuthenticationController {

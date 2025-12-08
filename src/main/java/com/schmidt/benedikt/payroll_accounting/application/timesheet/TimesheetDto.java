@@ -1,5 +1,6 @@
 package com.schmidt.benedikt.payroll_accounting.application.timesheet;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -14,15 +15,19 @@ import java.util.List;
  * @param month
  * @param entries
  */
+@Schema(description = "Represents a monthly timesheet for an employee")
 public record TimesheetDto(
 
+        @Schema(description = "Employee ID", example = "77")
         @NotNull
         @Positive
         Integer employee,
 
+        @Schema(description = "Month of the timesheet in YYYY-MM format", example = "2025-04")
         @NotNull
         YearMonth month,
 
+        @Schema(description = "List of daily entries within the timesheet")
         @Valid
         List<TimesheetEntryDto> entries
 ) {

@@ -3,6 +3,7 @@ package com.schmidt.benedikt.payroll_accounting.common.exception;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.schmidt.benedikt.payroll_accounting.application.auth.exception.InvalidCredentialsException;
 import com.schmidt.benedikt.payroll_accounting.application.auth.exception.UsrAlreadyExistingException;
+import com.schmidt.benedikt.payroll_accounting.application.ApiErrorDto;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.format.DateTimeParseException;
+import java.util.List;
 import java.util.Map;
 
 @RestControllerAdvice
@@ -42,8 +44,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiErrorDto.of(
                         HttpStatus.CONFLICT,
-                        "duplicate or invalid data",
-                        "The request violates a database constraint"
+                        "duplicate or invalid data"
                 ));
     }
 
@@ -52,7 +53,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiErrorDto.of(
                         HttpStatus.INTERNAL_SERVER_ERROR,
-                        "database error",
                         "An unexpected database error occurred"
                 ));
     }
@@ -62,18 +62,19 @@ public class GlobalExceptionHandler {
         String expectedType = ex.getRequiredType() != null
                 ? ex.getRequiredType().getSimpleName()
                 : "unknown";
-        String message = "Invalid query/path parameter. Expected type: " + expectedType;
+        String message = "Invalid query/path parameter";
+        List<Map<String, String>> errors = List.of(Map.of(ex.getName(), expectedType));
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(ApiErrorDto.of(HttpStatus.BAD_REQUEST, message, ex.getName()));
+                .body(ApiErrorDto.of(HttpStatus.BAD_REQUEST, message, errors));
     }
 
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity<ApiErrorDto> handleMissingServletRequestParameter(MissingServletRequestParameterException ex) {
-        String message = "Required query parameter missing. Expected type: " + ex.getParameterType();
+        String message = "Required query parameter '" + ex.getParameterName() + "' missing";
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(ApiErrorDto.of(HttpStatus.BAD_REQUEST, message, ex.getParameterName()));
+                .body(ApiErrorDto.of(HttpStatus.BAD_REQUEST, message));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -113,24 +114,23 @@ public class GlobalExceptionHandler {
         }
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(ApiErrorDto.of(HttpStatus.BAD_REQUEST, "The request body could not be read or parsed. Check the JSON format", root.getMessage()));
+                .body(ApiErrorDto.of(HttpStatus.BAD_REQUEST, "The request body could not be read or parsed. Check the JSON format"));
     }
 
     private ResponseEntity<ApiErrorDto> handleInvalidFormat(InvalidFormatException ife) {
         String field = ife.getPath().isEmpty() ? "unknown" : ife.getPath().getFirst().getFieldName();
-        String message = "Invalid value for field '" + field + "'. Expected type: " + ife.getTargetType().getSimpleName();
+        String message = "Expected type: " + ife.getTargetType().getSimpleName();
+        List<Map<String, String>> errors = List.of(Map.of(field, message));
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(ApiErrorDto.of(HttpStatus.BAD_REQUEST, message, field));
+                .body(ApiErrorDto.of(HttpStatus.BAD_REQUEST, "invalid value for field", errors));
     }
 
     private ResponseEntity<ApiErrorDto> handleDateTimeParse(HttpMessageNotReadableException ex) {
         String field = extractFieldNameFromInvalidFormat(ex);
-
-        // INFO: it would be beneficial to extract the problematic field as well,
-        // but it seems to be quite hacky
+        List<Map<String, String>> errors = List.of(Map.of(field, "Invalid date/time format"));
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(ApiErrorDto.of(HttpStatus.BAD_REQUEST, "Invalid date/time format", field));
+                .body(ApiErrorDto.of(HttpStatus.BAD_REQUEST, "invalid date/time format in body", errors));
     }
 
     private String extractFieldNameFromInvalidFormat(HttpMessageNotReadableException ex) {

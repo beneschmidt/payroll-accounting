@@ -1,5 +1,7 @@
 package com.schmidt.benedikt.payroll_accounting.fake_platform.application.googletimerecording;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -11,13 +13,24 @@ import java.time.LocalTime;
  * meaning the Fake google time recording service has no input validation from externally created entries.
  * That means the system might also return faulty data when requested from the main application.
  */
+@Schema(description = "Simulated time recording entry from the fake Google API")
 public class FakeGoogleTimeRecordingEntryDto {
-
+    @Schema(description = "Employee identifier", example = "77")
     private Integer employee;
+
+    @Schema(description = "Timestamp when this entry was created", example = "2025-04-03T14:22:10")
     private LocalDateTime creationTime;
+
+    @Schema(description = "Day of the recorded working times", example = "2025-04-03", format = "date")
     private LocalDate day;
+
+    @Schema(description = "Start time of work", example = "08:00", format = "time")
     private LocalTime start;
+
+    @Schema(description = "End time of work", example = "17:00", format = "time")
     private LocalTime end;
+
+    @Schema(description = "Break duration in ISO-8601 duration format", example = "PT30M")
     private Duration pause;
 
     public Integer getEmployee() {

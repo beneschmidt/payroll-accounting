@@ -12,16 +12,21 @@ public class OpenApiConfig {
 
     @Bean
     public OpenAPI openAPI() {
-        final String securitySchemeName = "bearerAuth";
+        final String jwtSchemeName = "bearerAuth";
+        final String apiTokenSchemeName = "apitoken";
 
         return new OpenAPI()
                 .components(new Components()
-                        .addSecuritySchemes(securitySchemeName, new SecurityScheme()
+                        .addSecuritySchemes(jwtSchemeName, new SecurityScheme()
                                 .type(SecurityScheme.Type.HTTP)
                                 .scheme("bearer")
                                 .bearerFormat("JWT")
                         )
+                        .addSecuritySchemes(apiTokenSchemeName, new SecurityScheme()
+                                .type(SecurityScheme.Type.APIKEY)
+                                .in(SecurityScheme.In.HEADER)
+                                .name("X-API-KEY"))
                 )
-                .addSecurityItem(new SecurityRequirement().addList(securitySchemeName));
+                .addSecurityItem(new SecurityRequirement().addList(jwtSchemeName).addList(apiTokenSchemeName));
     }
 }
