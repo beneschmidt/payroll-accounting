@@ -25,11 +25,6 @@ import java.util.List;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
-    private static final List<String> SWAGGER_WHITELIST = List.of(
-            "/swagger-ui",
-            "/swagger-ui.html",
-            "/v3/api-docs"
-    );
 
     private final JwtService jwtService;
     private final UsrService usrService;
@@ -59,12 +54,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
 
         String token = header.substring(7);
-        String usrname = jwtService.extractUsrname(token);
-        String client = jwtService.extractClaim(token, "client");
+        Long usrId = jwtService.extractUsrId(token);
 
-        if (usrname != null && client != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+        if (usrId != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             // usr needs to exist in the database, otherwise no authentication will be provided, spring will do the rest
-            Usr usr = usrService.findByClientAndUsrname(client, usrname).orElse(null);
+            Usr usr = usrService.findById(usrId).orElse(null);
 
             if (usr != null && jwtService.isTokenValid(token, usr)) {
                 UsernamePasswordAuthenticationToken auth =
@@ -77,9 +71,5 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
-    }
-    private boolean isSwagger(HttpServletRequest request) {
-        String path = request.getRequestURI();
-        return SWAGGER_WHITELIST.stream().anyMatch(path::startsWith);
     }
 }

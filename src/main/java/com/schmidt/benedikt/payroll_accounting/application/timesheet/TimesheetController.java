@@ -29,7 +29,7 @@ public class TimesheetController {
             description = """
                     Creates a monthly timesheet for a specific employee, and month.
                     Client and creation user will be automatically filled through the authenticated user and system.
-                    A timesheet contains one entry per working day. 
+                    A timesheet contains one entry per working day.
                     The server automatically calculates the `hours` field for each entry.
                     """
     )
@@ -102,10 +102,9 @@ public class TimesheetController {
     }
 
     @GetMapping
-    public TimesheetDto getTimesheetForEmployeeAndMonth(@RequestParam String client,
-                                                        @RequestParam Integer employee,
+    public TimesheetDto getTimesheetForEmployeeAndMonth(@RequestParam Integer employee,
                                                         @RequestParam YearMonth month) {
-        return timesheetService.searchMonthlyTimesheetForEmployee(client, employee, month);
+        return timesheetService.searchMonthlyTimesheetForEmployee(employee, month);
     }
 
 }

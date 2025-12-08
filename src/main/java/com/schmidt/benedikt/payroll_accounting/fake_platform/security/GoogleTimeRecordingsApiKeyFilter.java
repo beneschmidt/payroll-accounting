@@ -56,6 +56,10 @@ public class GoogleTimeRecordingsApiKeyFilter extends OncePerRequestFilter {
                 return;
             }
             LOGGER.debug("API Key valid");
+
+            // INFO: if an API key was used for the internal app for non user authenticated requests
+            // it would also be possible to store a UsernamePasswordAuthenticationToken here with a principal
+            // that could be used to identify the calling client in services through a specific service class
         }
 
         filterChain.doFilter(request, response);

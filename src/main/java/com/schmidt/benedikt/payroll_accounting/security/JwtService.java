@@ -32,8 +32,7 @@ public class JwtService {
         SecretKey key = getSecretKey();
 
         String token = Jwts.builder()
-                .subject(user.getUsrname())
-                .claim("client", user.getClient().getName())
+                .subject(user.getId()+"")
                 .issuedAt(now)
                 .expiration(expiry)
                 .signWith(key)
@@ -41,17 +40,18 @@ public class JwtService {
         return new JwtToken(token,  expirationMs, "Bearer");
     }
 
-    public String extractUsrname(String token) {
-        return parse(token).getBody().getSubject();
-    }
-
-    public String extractClaim(String token, String claim) {
-        return parse(token).getPayload().get(claim, String.class);
+    public Long extractUsrId(String token) {
+        try {
+            return Long.parseLong(parse(token).getBody().getSubject());
+        } catch(NumberFormatException e){
+            // if there is no number in the subject, then we don't have usrId
+            return null;
+        }
     }
 
     public boolean isTokenValid(String token, Usr usr) {
-        String usrname = extractUsrname(token);
-        return usrname.equals(usr.getUsrname()) && !isExpired(token);
+        Long usrId = extractUsrId(token);
+        return usrId.equals(usr.getId()) && !isExpired(token);
     }
 
     private boolean isExpired(String token) {

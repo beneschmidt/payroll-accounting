@@ -2,8 +2,8 @@ package com.schmidt.benedikt.payroll_accounting.domain.timeentry;
 
 import com.schmidt.benedikt.payroll_accounting.common.exception.DuplicateEntryException;
 import com.schmidt.benedikt.payroll_accounting.common.utils.ExceptionCauseHelper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.schmidt.benedikt.payroll_accounting.domain.client.Client;
+import com.schmidt.benedikt.payroll_accounting.security.AuthenticatedUserService;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
@@ -23,35 +23,31 @@ import java.util.stream.Collectors;
 public class TimeEntryService {
 
     /*
-     * Operations that should alter data inside the database should run through dedicated generalized functions
+     * Operations that alter data inside the database run through dedicated generalized functions
      * to make sure the final saving can be done in a manner that ensures data integrity if necessary. For these
      * functions it does not matter what the origin of the data is, as long as it is prepared correctly
      * through its respective function.
-     *
-     * If business logic for specific inputs get too big, it might be necessary to separate the preparations in
-     * dedicated services that then direct their prepared data to this service. This service would then become
-     * much smaller, but access
      */
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(TimeEntryService.class);
 
     private final TimeEntryRepository repository;
     private final MonthlyEntriesLockManager monthlyEntriesLockManager;
+    private final AuthenticatedUserService authenticatedUserService;
 
-    public TimeEntryService(TimeEntryRepository repository, MonthlyEntriesLockManager monthlyEntriesLockManager) {
+    public TimeEntryService(TimeEntryRepository repository, MonthlyEntriesLockManager monthlyEntriesLockManager, AuthenticatedUserService authenticatedUserService) {
         this.repository = repository;
         this.monthlyEntriesLockManager = monthlyEntriesLockManager;
+        this.authenticatedUserService = authenticatedUserService;
     }
 
     /**
-     * @param client
      * @param employee
      * @param start
      * @param end
      * @return time entries for a client, emplyee and a specific range
      */
-    public List<TimeEntry> searchEntriesForClientEmployeeAndDayRange(String client, Integer employee, LocalDate start, LocalDate end) {
-        return repository.search(client, employee, start, end);
+    public List<TimeEntry> searchEntriesForEmployeeAndDayRange(Integer employee, LocalDate start, LocalDate end) {
+        Client client = authenticatedUserService.getAuthenticatedUsr().getClient();
+        return repository.search(client.getName(), employee, start, end);
     }
 
     /**
