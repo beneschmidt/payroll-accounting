@@ -9,8 +9,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 @Entity
-@Table(name = "time_entries",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"client_name", "employee", "day"}))
+@Table(name = "time_entries", uniqueConstraints = @UniqueConstraint(columnNames = {"client_name", "employee", "day"}))
 public class TimeEntry {
 
     @Id
@@ -20,6 +19,9 @@ public class TimeEntry {
     @ManyToOne
     @JoinColumn(name = "client_name", nullable = false)
     private Client client;
+
+    @Enumerated(EnumType.STRING)
+    private TimeEntrySource source;
 
     // in case of system transports, mapping the usr might not be possible, nullable stays true
     @ManyToOne
@@ -111,5 +113,13 @@ public class TimeEntry {
 
     public void setHours(Double hours) {
         this.hours = hours;
+    }
+
+    public TimeEntrySource getSource() {
+        return source;
+    }
+
+    public void setSource(TimeEntrySource source) {
+        this.source = source;
     }
 }

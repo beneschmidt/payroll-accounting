@@ -3,6 +3,7 @@ package com.schmidt.benedikt.payroll_accounting.application.integrations.google_
 import com.schmidt.benedikt.payroll_accounting.domain.client.Client;
 import com.schmidt.benedikt.payroll_accounting.domain.timeentry.TimeEntry;
 import com.schmidt.benedikt.payroll_accounting.common.utils.HoursCalculationUtils;
+import com.schmidt.benedikt.payroll_accounting.domain.timeentry.TimeEntrySource;
 import org.springframework.stereotype.Service;
 
 /**
@@ -13,11 +14,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class GoogleTimeRecordingEntryMapper {
 
-    public TimeEntry fromDto(GoogleTimeRecordingEntryDto dto, Client client) {
+    public TimeEntry fromDto(GoogleTimeRecordingEntryDto dto, Client client, TimeEntrySource source) {
         if (dto == null) return null;
 
         TimeEntry model = new TimeEntry();
         model.setClient(client);
+        model.setSource(source);
         model.setDay(dto.getDay());
         model.setEmployee(dto.getEmployee());
         // depending on the external systems structure, it might be necessary to map the external user to an internal user

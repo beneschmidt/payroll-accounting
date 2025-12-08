@@ -1,6 +1,7 @@
 package com.schmidt.benedikt.payroll_accounting.domain.timeentry;
 
 import com.schmidt.benedikt.payroll_accounting.common.exception.DuplicateEntryException;
+import com.schmidt.benedikt.payroll_accounting.common.operations.UpsertResultType;
 import com.schmidt.benedikt.payroll_accounting.common.utils.ExceptionCauseHelper;
 import com.schmidt.benedikt.payroll_accounting.domain.client.Client;
 import com.schmidt.benedikt.payroll_accounting.security.AuthenticatedUserService;
@@ -11,6 +12,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
 
@@ -54,7 +56,7 @@ public class TimeEntryService {
      * @param timeEntries {@link TimeEntry}-Lists in no specific order
      * @return all saved time entries
      */
-    public List<TimeEntry> saveTimeEntries(List<TimeEntry> timeEntries) {
+    public List<TimeEntryUpsertResult> saveTimeEntries(List<TimeEntry> timeEntries) {
         // internally it does not matter how the time entries were structured beforehand.
         // all entries will be grouped into operation groups that can be executed one at a time
         // and also be blocked in case of multiple parallel execution for the same group
@@ -62,9 +64,9 @@ public class TimeEntryService {
                 .stream()
                 .collect(Collectors.groupingBy(MonthlyTimeEntriesKey::fromTimeEntry));
 
-        List<TimeEntry> savedEntries = new ArrayList<>();
+        List<TimeEntryUpsertResult> savedEntries = new ArrayList<>();
         for (Map.Entry<MonthlyTimeEntriesKey, List<TimeEntry>> entry : groupedTimeEntries.entrySet()) {
-            List<TimeEntry> saved = this.saveMonthlyTimeEntriesLocked(entry.getKey(), entry.getValue());
+            List<TimeEntryUpsertResult> saved = this.saveMonthlyTimeEntriesLocked(entry.getKey(), entry.getValue());
             savedEntries.addAll(saved);
         }
 
@@ -80,14 +82,16 @@ public class TimeEntryService {
      * @param timeEntries
      * @return all saved entries
      */
-    private List<TimeEntry> saveMonthlyTimeEntriesLocked(MonthlyTimeEntriesKey key, List<TimeEntry> timeEntries) {
+    private List<TimeEntryUpsertResult> saveMonthlyTimeEntriesLocked(MonthlyTimeEntriesKey key, List<TimeEntry> timeEntries) {
         // NOTE: this lock only works if the app only runs in one jvm, it's not scaling
         // for a horizontal scaling approach with multiple instances running, something like a redis lock would be necessary
         ReentrantLock lock = monthlyEntriesLockManager.acquire(key);
 
         lock.lock();
         try {
-            return repository.saveAll(timeEntries);
+            // time entries are handled individually
+            // this takes of course more ressources, but it allows for individual conflict resolution
+            return timeEntries.stream().map(this::upsertTimeEntry).toList();
         } catch (DataIntegrityViolationException ex) {
             // duplicate entry exceptions should be explicitly thrown for better differentiation of the otherwise
             // very cryptic jpa exceptions. this makes frontend interaction on existing data a lot easier
@@ -100,5 +104,46 @@ public class TimeEntryService {
         } finally {
             lock.unlock();
         }
+    }
+
+    /**
+     * save operation for a single TimeEntry with conflict resolution based on source priority
+     *
+     * @param newEntry
+     * @return saved, updated or existing time entry
+     */
+    private TimeEntryUpsertResult upsertTimeEntry(TimeEntry newEntry) {
+
+        Optional<TimeEntry> existingOpt =
+                repository.findByClientAndEmployeeAndDay(
+                        newEntry.getClient(),
+                        newEntry.getEmployee(),
+                        newEntry.getDay()
+                );
+
+        // if no entry exists yet, it can be safely inserted
+        if (existingOpt.isEmpty()) {
+            TimeEntry save = repository.save(newEntry);
+            return new TimeEntryUpsertResult(save, UpsertResultType.INSERTED);
+        }
+
+        TimeEntry existing = existingOpt.get();
+
+        // Conflict resolution based on source priority
+        // a source of lower priority can never update an existing entry of a source of higher priority
+        // in this case, the entry will simply be left untouched
+        if (existing.getSource().priority() > newEntry.getSource().priority()) {
+            return new TimeEntryUpsertResult(existing, UpsertResultType.SKIPPED);
+        }
+
+        // if conflict resolution resulted in updating the entry, the existing one will be altered and saved
+        existing.setStartTime(newEntry.getStartTime());
+        existing.setEndTime(newEntry.getEndTime());
+        existing.setPause(newEntry.getPause());
+        existing.setHours(newEntry.getHours());
+        existing.setSource(newEntry.getSource());
+
+        repository.save(existing);
+        return new TimeEntryUpsertResult(existing, UpsertResultType.UPDATED);
     }
 }

@@ -1,5 +1,6 @@
 package com.schmidt.benedikt.payroll_accounting.application.timesheet;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -16,6 +17,7 @@ import java.util.List;
  * @param entries
  */
 @Schema(description = "Represents a monthly timesheet for an employee")
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public record TimesheetDto(
 
         @Schema(description = "Employee ID", example = "77")

@@ -42,6 +42,9 @@ public class TimesheetController {
                     Client and creation user will be automatically filled through the authenticated user and system.
                     A timesheet contains one entry per working day.
                     The server automatically calculates the `hours` field for each entry.
+                    
+                    Additionally a list of upsert operations will be provided, so that the UI can show entry specific
+                    information if necessary
                     """
     )
     @ApiResponses({
@@ -65,7 +68,7 @@ public class TimesheetController {
                             schema = @Schema(implementation = ApiErrorDto.class))
             )
     })
-    public TimesheetDto create(@Valid @RequestBody TimesheetDto timesheetDto) {
+    public TimesheetCreationResultDto create(@Valid @RequestBody TimesheetDto timesheetDto) {
         return timesheetService.createTimesheet(timesheetDto);
     }
 

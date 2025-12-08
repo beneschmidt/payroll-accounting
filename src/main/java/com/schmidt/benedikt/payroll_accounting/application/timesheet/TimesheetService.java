@@ -3,6 +3,8 @@ package com.schmidt.benedikt.payroll_accounting.application.timesheet;
 import com.schmidt.benedikt.payroll_accounting.domain.client.Client;
 import com.schmidt.benedikt.payroll_accounting.domain.timeentry.TimeEntry;
 import com.schmidt.benedikt.payroll_accounting.domain.timeentry.TimeEntryService;
+import com.schmidt.benedikt.payroll_accounting.domain.timeentry.TimeEntrySource;
+import com.schmidt.benedikt.payroll_accounting.domain.timeentry.TimeEntryUpsertResult;
 import com.schmidt.benedikt.payroll_accounting.domain.usr.Usr;
 import com.schmidt.benedikt.payroll_accounting.security.AuthenticatedUserService;
 import org.slf4j.Logger;
@@ -28,17 +30,16 @@ public class TimesheetService {
     }
 
     @Transactional
-    public TimesheetDto createTimesheet(TimesheetDto dto) {
+    public TimesheetCreationResultDto createTimesheet(TimesheetDto dto) {
         LOGGER.info("saving {} time entries of timesheet for month {}", dto.entries().size(), dto.month());
 
         Usr usr = authUser.getAuthenticatedUsr();
         Client client = usr.getClient();
 
-        List<TimeEntry> timeEntries = timesheetMapper.fromDto(dto, client, usr);
+        List<TimeEntry> timeEntries = timesheetMapper.fromDto(dto, client, usr, TimeEntrySource.USER);
 
-        List<TimeEntry> saved = timeEntryService.saveTimeEntries(timeEntries);
-
-        return timesheetMapper.toDto(saved);
+        List<TimeEntryUpsertResult> saved = timeEntryService.saveTimeEntries(timeEntries);
+        return timesheetMapper.upsertToDto(saved);
     }
 
     /**

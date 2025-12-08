@@ -3,6 +3,7 @@ package com.schmidt.benedikt.payroll_accounting.application.integrations.google_
 import com.schmidt.benedikt.payroll_accounting.domain.client.Client;
 import com.schmidt.benedikt.payroll_accounting.domain.timeentry.TimeEntry;
 import com.schmidt.benedikt.payroll_accounting.domain.timeentry.TimeEntryService;
+import com.schmidt.benedikt.payroll_accounting.domain.timeentry.TimeEntrySource;
 import jakarta.persistence.EntityManager;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -20,8 +21,10 @@ import java.util.List;
 public class GoogleTimeRecordingsImportService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(GoogleTimeRecordingsImportService.class);
+    private static final String CLIENT = "google";
+    // the entry source will always be
+    private static final TimeEntrySource TIME_ENTRY_SOURCE = TimeEntrySource.GOOGLE_IMPORT_JOB;
 
-    public static final String CLIENT = "google";
     private final TimeEntryService timeEntryService;
     private final GoogleTimeRecordingEntryMapper googleTimeRecordingEntryMapper;
     private final EntityManager entityManager;
@@ -42,7 +45,9 @@ public class GoogleTimeRecordingsImportService {
         Client clientRef = entityManager.getReference(Client.class, CLIENT);
         List<TimeEntry> timeEntries = timeRecordingEntries
                 .stream()
-                .map(dto -> googleTimeRecordingEntryMapper.fromDto(dto, clientRef)).toList();
+                .map(dto
+                        -> googleTimeRecordingEntryMapper.fromDto(dto, clientRef, TIME_ENTRY_SOURCE))
+                .toList();
 
         timeEntryService.saveTimeEntries(timeEntries);
         LOGGER.info("{} imported time recording entries saved", timeRecordingEntries.size());

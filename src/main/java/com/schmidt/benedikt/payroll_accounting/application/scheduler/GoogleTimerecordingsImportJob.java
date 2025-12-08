@@ -19,7 +19,8 @@ import java.util.List;
 public class GoogleTimerecordingsImportJob {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(GoogleTimerecordingsImportJob.class);
-    public static final String GOOGLE_TIME_RECORDING_SYSTEM = "google-time-recording";
+    private static final String GOOGLE_TIME_RECORDING_SYSTEM = "google-time-recording";
+
     private final GoogleTimeRecordingsClient googleTimerecordingsClient;
     private final ExternalSyncTimeService externalSyncTimeService;
     private final GoogleTimeRecordingsImportService googleTimeRecordingsImportService;
