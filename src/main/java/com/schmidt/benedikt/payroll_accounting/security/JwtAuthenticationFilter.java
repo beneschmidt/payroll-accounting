@@ -18,8 +18,7 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * current api is secured through JWT tokens based on client and usrname. The usr needs to exist in the database.
- *
+ * Current api is secured through JWT tokens based on client and usrname. The usr needs to exist in the database.
  */
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
