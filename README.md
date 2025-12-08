@@ -140,6 +140,9 @@ mvn test
 Currently, the only documentation is
 - this file
 - code comments 
-- an API documentation (see [api-docs.json](documentation/api-docs.json))
+- API documentation through OpenAPI (see [api-docs.json](documentation/api-docs.json))
+  - can be thrown into https://editor.swagger.io/
+  - is also hosted under http://localhost:8080/swagger-ui/index.html when starting the application
+    - the UI supports both API-Keys and JWT-Tokens
 
 
