@@ -1,4 +1,4 @@
-package com.schmidt.benedikt.payroll_accounting.application;
+package com.schmidt.benedikt.payroll_accounting.common.exception;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;

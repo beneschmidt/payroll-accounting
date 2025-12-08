@@ -1,6 +1,6 @@
 package com.schmidt.benedikt.payroll_accounting.application.timesheet.validator;
 
-import com.schmidt.benedikt.payroll_accounting.application.timesheet.TimesheetEntryDto;
+import com.schmidt.benedikt.payroll_accounting.application.timesheet.dto.TimesheetEntryDto;
 import com.schmidt.benedikt.payroll_accounting.application.timesheet.annotation.ValidTimesheetEntryDto;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;

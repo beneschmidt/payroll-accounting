@@ -1,6 +1,8 @@
 package com.schmidt.benedikt.payroll_accounting.application.timesheet;
 
-import com.schmidt.benedikt.payroll_accounting.application.ApiErrorDto;
+import com.schmidt.benedikt.payroll_accounting.application.timesheet.dto.TimesheetCreationResultDto;
+import com.schmidt.benedikt.payroll_accounting.application.timesheet.dto.TimesheetDto;
+import com.schmidt.benedikt.payroll_accounting.common.exception.ApiErrorDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -52,18 +54,12 @@ public class TimesheetController {
                     responseCode = "201",
                     description = "Timesheet successfully created",
                     content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = TimesheetDto.class)
+                            schema = @Schema(implementation = TimesheetCreationResultDto.class)
                     )
             ),
             @ApiResponse(
                     responseCode = "400",
                     description = "Validation failed, e.g. missing fields, invalid types/date formatting",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ApiErrorDto.class))
-            ),
-            @ApiResponse(
-                    responseCode = "409",
-                    description = "data cannot be saved because of constraints, e.g. duplicated entries",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ApiErrorDto.class))
             )

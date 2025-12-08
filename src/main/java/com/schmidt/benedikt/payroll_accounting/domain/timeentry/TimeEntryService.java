@@ -1,11 +1,8 @@
 package com.schmidt.benedikt.payroll_accounting.domain.timeentry;
 
-import com.schmidt.benedikt.payroll_accounting.common.exception.DuplicateEntryException;
 import com.schmidt.benedikt.payroll_accounting.common.operations.UpsertResultType;
-import com.schmidt.benedikt.payroll_accounting.common.utils.ExceptionCauseHelper;
 import com.schmidt.benedikt.payroll_accounting.domain.client.Client;
 import com.schmidt.benedikt.payroll_accounting.security.AuthenticatedUserService;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -92,15 +89,6 @@ public class TimeEntryService {
             // time entries are handled individually
             // this takes of course more ressources, but it allows for individual conflict resolution
             return timeEntries.stream().map(this::upsertTimeEntry).toList();
-        } catch (DataIntegrityViolationException ex) {
-            // duplicate entry exceptions should be explicitly thrown for better differentiation of the otherwise
-            // very cryptic jpa exceptions. this makes frontend interaction on existing data a lot easier
-            Throwable root = ExceptionCauseHelper.unwrapCause(ex);
-            if (ExceptionCauseHelper.isPostgresqlDuplicateKeyViolation(root)) {
-                throw new DuplicateEntryException("one ore more time entries already existing", ex);
-            }
-
-            throw ex; // rethrow other integrity errors
         } finally {
             lock.unlock();
         }

@@ -1,4 +1,4 @@
-package com.schmidt.benedikt.payroll_accounting.application.timesheet;
+package com.schmidt.benedikt.payroll_accounting.application.timesheet.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.schmidt.benedikt.payroll_accounting.application.timesheet.annotation.ValidTimesheetEntryDto;

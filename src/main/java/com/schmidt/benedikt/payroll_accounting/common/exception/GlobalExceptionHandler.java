@@ -3,7 +3,6 @@ package com.schmidt.benedikt.payroll_accounting.common.exception;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.schmidt.benedikt.payroll_accounting.application.auth.exception.InvalidCredentialsException;
 import com.schmidt.benedikt.payroll_accounting.application.auth.exception.UsrAlreadyExistingException;
-import com.schmidt.benedikt.payroll_accounting.application.ApiErrorDto;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,18 +25,6 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(GlobalExceptionHandler.class);
-
-    @ExceptionHandler(EntityNotFoundException.class)
-    public ResponseEntity<ApiErrorDto> handleEntityNotFound(EntityNotFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(ApiErrorDto.of(HttpStatus.NOT_FOUND, ex.getMessage()));
-    }
-
-    @ExceptionHandler(DuplicateEntryException.class)
-    public ResponseEntity<ApiErrorDto> handleDuplicateEntry(DuplicateEntryException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(ApiErrorDto.of(HttpStatus.CONFLICT, ex.getMessage()));
-    }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiErrorDto> handleIntegrityViolation(DataIntegrityViolationException ex) {

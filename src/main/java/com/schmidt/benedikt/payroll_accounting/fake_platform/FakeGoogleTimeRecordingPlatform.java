@@ -1,6 +1,6 @@
 package com.schmidt.benedikt.payroll_accounting.fake_platform;
 
-import com.schmidt.benedikt.payroll_accounting.application.ApiErrorDto;
+import com.schmidt.benedikt.payroll_accounting.common.exception.ApiErrorDto;
 import com.schmidt.benedikt.payroll_accounting.fake_platform.application.googletimerecording.FakeGoogleTimeRecordingEntryDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

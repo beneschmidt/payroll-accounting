@@ -1,5 +1,9 @@
 package com.schmidt.benedikt.payroll_accounting.application.timesheet;
 
+import com.schmidt.benedikt.payroll_accounting.application.timesheet.dto.TimesheetCreationResultDto;
+import com.schmidt.benedikt.payroll_accounting.application.timesheet.dto.TimesheetDto;
+import com.schmidt.benedikt.payroll_accounting.application.timesheet.dto.TimesheetCreationResultEntryDto;
+import com.schmidt.benedikt.payroll_accounting.application.timesheet.dto.TimesheetEntryDto;
 import com.schmidt.benedikt.payroll_accounting.domain.client.Client;
 import com.schmidt.benedikt.payroll_accounting.domain.timeentry.TimeEntry;
 import com.schmidt.benedikt.payroll_accounting.domain.timeentry.TimeEntrySource;
@@ -32,8 +36,8 @@ public class TimesheetMapper {
                         timeEntryResult.entry().getEndTime(),
                         timeEntryResult.entry().getPause(),
                         timeEntryResult.entry().getHours())).toList();
-        List<TimesheetEntryCreationDetailDto> upsertResults = entity.stream()
-                .map(timeEntryResult -> new TimesheetEntryCreationDetailDto(
+        List<TimesheetCreationResultEntryDto> upsertResults = entity.stream()
+                .map(timeEntryResult -> new TimesheetCreationResultEntryDto(
                         timeEntryResult.entry().getDay(),
                         timeEntryResult.resultType())).toList();
         TimesheetDto timesheetDto = new TimesheetDto(first.getEmployee(), YearMonth.from(first.getDay()),
