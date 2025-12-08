@@ -1,9 +1,10 @@
 package com.schmidt.benedikt.payroll_accounting.application.integrations.google_time_recordings;
 
-import com.schmidt.benedikt.payroll_accounting.application.scheduler.exception.GoogleImportApiClientException;
-import com.schmidt.benedikt.payroll_accounting.application.scheduler.exception.GoogleImportApiException;
-import com.schmidt.benedikt.payroll_accounting.application.scheduler.exception.GoogleImportApiServerException;
-import com.schmidt.benedikt.payroll_accounting.application.scheduler.exception.GoogleImportValidationException;
+import com.schmidt.benedikt.payroll_accounting.application.integrations.google_time_recordings.dto.GoogleTimeRecordingEntryDto;
+import com.schmidt.benedikt.payroll_accounting.scheduler.exception.GoogleImportApiClientException;
+import com.schmidt.benedikt.payroll_accounting.scheduler.exception.GoogleImportApiException;
+import com.schmidt.benedikt.payroll_accounting.scheduler.exception.GoogleImportApiServerException;
+import com.schmidt.benedikt.payroll_accounting.scheduler.exception.GoogleImportValidationException;
 import com.schmidt.benedikt.payroll_accounting.config.application.integrations.GoogleTimeRecordingsProperties;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;

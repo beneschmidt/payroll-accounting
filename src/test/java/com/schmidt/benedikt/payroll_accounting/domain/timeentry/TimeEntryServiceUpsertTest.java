@@ -1,6 +1,7 @@
 package com.schmidt.benedikt.payroll_accounting.domain.timeentry;
 
 import com.schmidt.benedikt.payroll_accounting.common.operations.UpsertResultType;
+import com.schmidt.benedikt.payroll_accounting.domain.timeentry.lock.MonthlyEntriesLockManager;
 import com.schmidt.benedikt.payroll_accounting.security.AuthenticatedUserService;
 import com.schmidt.benedikt.payroll_accounting.testdata.TimeEntryTestData;
 import org.junit.jupiter.api.BeforeEach;

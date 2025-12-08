@@ -1,6 +1,6 @@
 package com.schmidt.benedikt.payroll_accounting.application.integrations.google_time_recordings.validator;
 
-import com.schmidt.benedikt.payroll_accounting.application.integrations.google_time_recordings.GoogleTimeRecordingEntryDto;
+import com.schmidt.benedikt.payroll_accounting.application.integrations.google_time_recordings.dto.GoogleTimeRecordingEntryDto;
 import com.schmidt.benedikt.payroll_accounting.application.integrations.google_time_recordings.annotation.ValidGoogleTimeRecordingEntryDto;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;

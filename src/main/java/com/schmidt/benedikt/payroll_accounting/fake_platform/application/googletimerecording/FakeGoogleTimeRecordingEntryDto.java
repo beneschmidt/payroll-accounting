@@ -1,5 +1,6 @@
 package com.schmidt.benedikt.payroll_accounting.fake_platform.application.googletimerecording;
 
+import com.schmidt.benedikt.payroll_accounting.application.integrations.google_time_recordings.dto.GoogleTimeRecordingEntryDto;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.Duration;
@@ -8,7 +9,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 /**
- * exactly matches the {@link com.schmidt.benedikt.payroll_accounting.application.integrations.google_time_recordings.GoogleTimeRecordingEntryDto}
+ * exactly matches the {@link GoogleTimeRecordingEntryDto}
  * but is a copy, so I actually can tinker with faulty validation things. This one does not include validation,
  * meaning the Fake google time recording service has no input validation from externally created entries.
  * That means the system might also return faulty data when requested from the main application.

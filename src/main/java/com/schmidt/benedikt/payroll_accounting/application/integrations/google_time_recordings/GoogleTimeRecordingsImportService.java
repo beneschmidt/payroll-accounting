@@ -1,5 +1,7 @@
 package com.schmidt.benedikt.payroll_accounting.application.integrations.google_time_recordings;
 
+import com.schmidt.benedikt.payroll_accounting.application.integrations.google_time_recordings.dto.GoogleTimeRecordingEntryDto;
+import com.schmidt.benedikt.payroll_accounting.application.integrations.google_time_recordings.mapper.GoogleTimeRecordingEntryMapper;
 import com.schmidt.benedikt.payroll_accounting.domain.client.Client;
 import com.schmidt.benedikt.payroll_accounting.domain.timeentry.TimeEntry;
 import com.schmidt.benedikt.payroll_accounting.domain.timeentry.TimeEntryService;

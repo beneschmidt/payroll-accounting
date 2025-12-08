@@ -2,11 +2,11 @@ package com.schmidt.benedikt.payroll_accounting.application.auth;
 
 import com.schmidt.benedikt.payroll_accounting.application.auth.exception.InvalidCredentialsException;
 import com.schmidt.benedikt.payroll_accounting.application.auth.exception.UsrAlreadyExistingException;
-import com.schmidt.benedikt.payroll_accounting.application.auth.login.LoginRequestDto;
-import com.schmidt.benedikt.payroll_accounting.application.auth.login.LoginResponseDto;
-import com.schmidt.benedikt.payroll_accounting.application.auth.login.LoginResponseMapper;
-import com.schmidt.benedikt.payroll_accounting.application.auth.register.RegisterReponseMapper;
-import com.schmidt.benedikt.payroll_accounting.application.auth.register.RegisterResponseDto;
+import com.schmidt.benedikt.payroll_accounting.application.auth.dto.LoginRequestDto;
+import com.schmidt.benedikt.payroll_accounting.application.auth.dto.LoginResponseDto;
+import com.schmidt.benedikt.payroll_accounting.application.auth.mapper.LoginResponseMapper;
+import com.schmidt.benedikt.payroll_accounting.application.auth.mapper.RegisterReponseMapper;
+import com.schmidt.benedikt.payroll_accounting.application.auth.dto.RegisterResponseDto;
 import com.schmidt.benedikt.payroll_accounting.domain.client.Client;
 import com.schmidt.benedikt.payroll_accounting.domain.client.ClientService;
 import com.schmidt.benedikt.payroll_accounting.domain.usr.Usr;
