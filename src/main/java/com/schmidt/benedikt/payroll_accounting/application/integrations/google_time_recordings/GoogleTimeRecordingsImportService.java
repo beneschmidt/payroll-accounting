@@ -4,6 +4,7 @@ import com.schmidt.benedikt.payroll_accounting.domain.client.Client;
 import com.schmidt.benedikt.payroll_accounting.domain.timeentry.TimeEntry;
 import com.schmidt.benedikt.payroll_accounting.domain.timeentry.TimeEntryService;
 import com.schmidt.benedikt.payroll_accounting.domain.timeentry.TimeEntrySource;
+import com.schmidt.benedikt.payroll_accounting.domain.timeentry.TimeEntryUpsertResult;
 import jakarta.persistence.EntityManager;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -22,8 +23,6 @@ public class GoogleTimeRecordingsImportService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(GoogleTimeRecordingsImportService.class);
     private static final String CLIENT = "google";
-    // the entry source will always be
-    private static final TimeEntrySource TIME_ENTRY_SOURCE = TimeEntrySource.GOOGLE_IMPORT_JOB;
 
     private final TimeEntryService timeEntryService;
     private final GoogleTimeRecordingEntryMapper googleTimeRecordingEntryMapper;
@@ -36,20 +35,24 @@ public class GoogleTimeRecordingsImportService {
     }
 
     /**
-     * mapping and saving external google time record entries into the respective database structure
+     * mapping and saving external google time record entries into the respective database structure. Entries from
+     * different external systems may be possible, therefore the source system with its priority must be given
      *
-     * @param timeRecordingEntries
+     * @param timeRecordingEntries the actual time recordings from the external system
+     * @param timeEntrySource source of the incoming data with priority
+     * @return time entry upsert results
      */
-    public void processImportedGoogleEntries(@Valid List<GoogleTimeRecordingEntryDto> timeRecordingEntries) {
+    public List<TimeEntryUpsertResult> processGoogleEntries(@Valid List<GoogleTimeRecordingEntryDto> timeRecordingEntries, TimeEntrySource timeEntrySource) {
         LOGGER.info("processing {} imported time recording entries", timeRecordingEntries.size());
         Client clientRef = entityManager.getReference(Client.class, CLIENT);
         List<TimeEntry> timeEntries = timeRecordingEntries
                 .stream()
                 .map(dto
-                        -> googleTimeRecordingEntryMapper.fromDto(dto, clientRef, TIME_ENTRY_SOURCE))
+                        -> googleTimeRecordingEntryMapper.fromDto(dto, clientRef, timeEntrySource))
                 .toList();
 
-        timeEntryService.saveTimeEntries(timeEntries);
+        List<TimeEntryUpsertResult> timeEntryUpsertResults = timeEntryService.saveTimeEntries(timeEntries);
         LOGGER.info("{} imported time recording entries saved", timeRecordingEntries.size());
+        return timeEntryUpsertResults;
     }
 }

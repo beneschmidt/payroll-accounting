@@ -5,6 +5,7 @@ import com.schmidt.benedikt.payroll_accounting.application.auth.exception.UsrAlr
 import com.schmidt.benedikt.payroll_accounting.application.auth.login.LoginRequestDto;
 import com.schmidt.benedikt.payroll_accounting.application.auth.login.LoginResponseDto;
 import com.schmidt.benedikt.payroll_accounting.application.auth.login.LoginResponseMapper;
+import com.schmidt.benedikt.payroll_accounting.application.auth.register.RegisterReponseMapper;
 import com.schmidt.benedikt.payroll_accounting.application.auth.register.RegisterResponseDto;
 import com.schmidt.benedikt.payroll_accounting.domain.client.Client;
 import com.schmidt.benedikt.payroll_accounting.domain.client.ClientService;
@@ -12,7 +13,6 @@ import com.schmidt.benedikt.payroll_accounting.domain.usr.Usr;
 import com.schmidt.benedikt.payroll_accounting.domain.usr.UsrService;
 import com.schmidt.benedikt.payroll_accounting.security.JwtService;
 import com.schmidt.benedikt.payroll_accounting.security.JwtToken;
-import jakarta.persistence.EntityManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -24,22 +24,23 @@ import java.util.Optional;
 @Service
 public class AuthenticationService {
 
-    private final EntityManager entityManager;
+    private static final Logger LOGGER = LoggerFactory.getLogger(AuthenticationService.class);
+
     private final UsrService usrService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final LoginResponseMapper loginResponseMapper;
+    private final RegisterReponseMapper registerReponseMapper;
     private final ClientService clientService;
-    private static final Logger LOGGER = LoggerFactory.getLogger(AuthenticationService.class);
 
-    public AuthenticationService(EntityManager entityManager, UsrService usrService,
+    public AuthenticationService(UsrService usrService,
                                  PasswordEncoder passwordEncoder,
-                                 JwtService jwtService, LoginResponseMapper loginResponseMapper, ClientService clientService) {
-        this.entityManager = entityManager;
+                                 JwtService jwtService, LoginResponseMapper loginResponseMapper, RegisterReponseMapper registerReponseMapper, ClientService clientService) {
         this.usrService = usrService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.loginResponseMapper = loginResponseMapper;
+        this.registerReponseMapper = registerReponseMapper;
         this.clientService = clientService;
     }
 
@@ -83,6 +84,6 @@ public class AuthenticationService {
 
         usrService.create(usr);
 
-        return new RegisterResponseDto(usr.getId(), usr.getClient().getName(), usr.getUsrname());
+        return registerReponseMapper.toDto(usr);
     }
 }
