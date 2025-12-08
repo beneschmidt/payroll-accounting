@@ -16,11 +16,15 @@ public class HoursCalculationUtils {
      * @param endTime
      * @param pause
      * @return hours of work as a double
-     * <p>
-     * TODO check for nulls and startTime > endTime
      */
     public static Double calculateHours(LocalTime startTime, LocalTime endTime, Duration pause) {
+        if (endTime.isBefore(startTime)) {
+            throw new RuntimeException("End time cannot be before start time");
+        }
         Duration work = Duration.between(startTime, endTime.minus(pause));
+        if (work.isNegative()) {
+            throw new RuntimeException("Pause duration cannot be longer than working interval");
+        }
         return work.toMinutes() / 60.0;
     }
 }

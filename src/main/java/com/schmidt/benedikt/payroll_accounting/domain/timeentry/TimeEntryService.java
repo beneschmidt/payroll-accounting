@@ -79,7 +79,7 @@ public class TimeEntryService {
      * @param timeEntries
      * @return all saved entries
      */
-    private List<TimeEntryUpsertResult> saveMonthlyTimeEntriesLocked(MonthlyTimeEntriesKey key, List<TimeEntry> timeEntries) {
+    List<TimeEntryUpsertResult> saveMonthlyTimeEntriesLocked(MonthlyTimeEntriesKey key, List<TimeEntry> timeEntries) {
         // NOTE: this lock only works if the app only runs in one jvm, it's not scaling
         // for a horizontal scaling approach with multiple instances running, something like a redis lock would be necessary
         ReentrantLock lock = monthlyEntriesLockManager.acquire(key);
@@ -100,7 +100,7 @@ public class TimeEntryService {
      * @param newEntry
      * @return saved, updated or existing time entry
      */
-    private TimeEntryUpsertResult upsertTimeEntry(TimeEntry newEntry) {
+    TimeEntryUpsertResult upsertTimeEntry(TimeEntry newEntry) {
 
         Optional<TimeEntry> existingOpt =
                 repository.findByClientAndEmployeeAndDay(
@@ -130,8 +130,9 @@ public class TimeEntryService {
         existing.setPause(newEntry.getPause());
         existing.setHours(newEntry.getHours());
         existing.setSource(newEntry.getSource());
+        existing.setUsr(newEntry.getUsr());
 
-        repository.save(existing);
-        return new TimeEntryUpsertResult(existing, UpsertResultType.UPDATED);
+        TimeEntry saved = repository.save(existing);
+        return new TimeEntryUpsertResult(saved, UpsertResultType.UPDATED);
     }
 }
