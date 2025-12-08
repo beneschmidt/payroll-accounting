@@ -1,4 +1,4 @@
-package com.schmidt.benedikt.payroll_accounting.application.auth;
+package com.schmidt.benedikt.payroll_accounting.application.auth.login;
 
 import jakarta.validation.constraints.NotBlank;
 

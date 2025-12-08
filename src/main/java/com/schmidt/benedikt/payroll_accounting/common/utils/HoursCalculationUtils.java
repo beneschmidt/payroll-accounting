@@ -8,14 +8,15 @@ import java.time.LocalTime;
  */
 public class HoursCalculationUtils {
 
-    private HoursCalculationUtils(){}
+    private HoursCalculationUtils() {
+    }
 
     /**
      * @param startTime
      * @param endTime
      * @param pause
      * @return hours of work as a double
-     *
+     * <p>
      * TODO check for nulls and startTime > endTime
      */
     public static Double calculateHours(LocalTime startTime, LocalTime endTime, Duration pause) {

@@ -1,4 +1,4 @@
-package com.schmidt.benedikt.payroll_accounting.application.auth;
+package com.schmidt.benedikt.payroll_accounting.application.auth.login;
 
 import com.schmidt.benedikt.payroll_accounting.security.JwtToken;
 import org.springframework.stereotype.Service;

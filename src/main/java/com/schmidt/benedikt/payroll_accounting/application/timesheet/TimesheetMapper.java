@@ -18,7 +18,7 @@ public class TimesheetMapper {
         TimeEntry first = entity.getFirst();
 
         List<TimesheetEntryDto> timesheetEntries = entity.stream().map(timeEntry -> new TimesheetEntryDto(timeEntry.getDay(), timeEntry.getStartTime(), timeEntry.getEndTime(), timeEntry.getPause(), timeEntry.getHours())).toList();
-        return new TimesheetDto(first.getClient().getName(), first.getEmployee(), first.getUsr().getId(), YearMonth.from(first.getDay()),
+        return new TimesheetDto(first.getEmployee(), YearMonth.from(first.getDay()),
                 timesheetEntries);
     }
 

@@ -18,8 +18,16 @@ public class UsrService {
         this.entityManager = entityManager;
     }
 
-    public Optional<Usr> getUsr(String client, String usrname) {
+    public Optional<Usr> findByClientAndUsrname(String client, String usrname) {
         Client clientRef = entityManager.getReference(Client.class, client);
         return usrRepository.findByClientAndUsrname(clientRef, usrname);
+    }
+
+    public Optional<Usr> findById(Long id) {
+        return usrRepository.findById(id);
+    }
+
+    public Usr create(Usr usr) {
+        return usrRepository.save(usr);
     }
 }

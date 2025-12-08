@@ -25,6 +25,11 @@ import java.util.List;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
+    private static final List<String> SWAGGER_WHITELIST = List.of(
+            "/swagger-ui",
+            "/swagger-ui.html",
+            "/v3/api-docs"
+    );
 
     private final JwtService jwtService;
     private final UsrService usrService;
@@ -50,7 +55,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         // if any JWT token check from here on redeems the token as unusable
-        // (expired, invalid signature, malformed, etc) an exception will be thrown and spring will do the rest
+        // (expired, invalid signature, malformed, etc.) an exception will be thrown and spring will do the rest
 
 
         String token = header.substring(7);
@@ -59,11 +64,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         if (usrname != null && client != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             // usr needs to exist in the database, otherwise no authentication will be provided, spring will do the rest
-            Usr usr = usrService.getUsr(client, usrname).orElse(null);
+            Usr usr = usrService.findByClientAndUsrname(client, usrname).orElse(null);
 
             if (usr != null && jwtService.isTokenValid(token, usr)) {
                 UsernamePasswordAuthenticationToken auth =
-                        new UsernamePasswordAuthenticationToken(usrname, null, List.of());
+                        new UsernamePasswordAuthenticationToken(usr, null, List.of());
                 auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(auth);
             } else {
@@ -72,5 +77,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+    private boolean isSwagger(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        return SWAGGER_WHITELIST.stream().anyMatch(path::startsWith);
     }
 }

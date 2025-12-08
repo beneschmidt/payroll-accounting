@@ -1,7 +1,10 @@
 package com.schmidt.benedikt.payroll_accounting.domain.timeentry;
 
+import com.schmidt.benedikt.payroll_accounting.common.exception.DuplicateEntryException;
+import com.schmidt.benedikt.payroll_accounting.common.utils.ExceptionCauseHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -89,15 +92,17 @@ public class TimeEntryService {
         lock.lock();
         try {
             return repository.saveAll(timeEntries);
+        } catch (DataIntegrityViolationException ex) {
+            // duplicate entry exceptions should be explicitly thrown for better differentiation of the otherwise
+            // very cryptic jpa exceptions. this makes frontend interaction on existing data a lot easier
+            Throwable root = ExceptionCauseHelper.unwrapCause(ex);
+            if (ExceptionCauseHelper.isPostgresqlDuplicateKeyViolation(root)) {
+                throw new DuplicateEntryException("one ore more time entries already existing", ex);
+            }
+
+            throw ex; // rethrow other integrity errors
         } finally {
             lock.unlock();
         }
-    }
-
-
-    // this is only for development
-    public void cleanTimeEntries() {
-        LOGGER.info("cleaning all timeentries!!");
-        repository.deleteAll();
     }
 }
