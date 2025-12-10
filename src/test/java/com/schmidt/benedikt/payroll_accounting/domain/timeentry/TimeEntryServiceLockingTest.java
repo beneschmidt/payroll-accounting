@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -35,11 +36,14 @@ class TimeEntryServiceLockingTest {
     @Mock
     private ReentrantLock lock;
 
+    @Mock
+    private PlatformTransactionManager txManager;
+
     private TimeEntryService spyService;
 
     @BeforeEach
     void setup() {
-        TimeEntryService service = new TimeEntryService(repository, lockManager, authenticatedUserService);
+        TimeEntryService service = new TimeEntryService(repository, lockManager, authenticatedUserService, txManager);
         spyService = spy(service);
     }
 
@@ -60,7 +64,7 @@ class TimeEntryServiceLockingTest {
 
         // When
         List<TimeEntryUpsertResult> results =
-                spyService.saveMonthlyTimeEntriesLocked(key, List.of(entry));
+                spyService.saveTimeEntries(List.of(entry));
 
         // Then
         // lock behavior
@@ -85,7 +89,7 @@ class TimeEntryServiceLockingTest {
 
         // assert that exception was thrown
         assertThatThrownBy(() ->
-                spyService.saveMonthlyTimeEntriesLocked(key, List.of(entry))
+                spyService.saveTimeEntries(List.of(entry))
         ).isInstanceOf(RuntimeException.class);
 
         // Then

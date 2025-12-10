@@ -5,7 +5,13 @@ import com.schmidt.benedikt.payroll_accounting.domain.client.Client;
 import com.schmidt.benedikt.payroll_accounting.domain.timeentry.lock.MonthlyEntriesLockManager;
 import com.schmidt.benedikt.payroll_accounting.domain.timeentry.lock.MonthlyTimeEntriesKey;
 import com.schmidt.benedikt.payroll_accounting.security.AuthenticatedUserService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.support.DefaultTransactionDefinition;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -33,11 +39,16 @@ public class TimeEntryService {
     private final TimeEntryRepository repository;
     private final MonthlyEntriesLockManager monthlyEntriesLockManager;
     private final AuthenticatedUserService authenticatedUserService;
+    private final PlatformTransactionManager txManager;
 
-    public TimeEntryService(TimeEntryRepository repository, MonthlyEntriesLockManager monthlyEntriesLockManager, AuthenticatedUserService authenticatedUserService) {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(TimeEntryService.class);
+
+    public TimeEntryService(TimeEntryRepository repository, MonthlyEntriesLockManager monthlyEntriesLockManager, AuthenticatedUserService authenticatedUserService, PlatformTransactionManager txManager) {
         this.repository = repository;
         this.monthlyEntriesLockManager = monthlyEntriesLockManager;
         this.authenticatedUserService = authenticatedUserService;
+        this.txManager = txManager;
     }
 
     /**
@@ -52,49 +63,75 @@ public class TimeEntryService {
     }
 
     /**
+     * All entries will be saved in a single transaction
+     *
      * @param timeEntries {@link TimeEntry}-Lists in no specific order
      * @return all saved time entries
      */
     public List<TimeEntryUpsertResult> saveTimeEntries(List<TimeEntry> timeEntries) {
         // internally it does not matter how the time entries were structured beforehand.
-        // all entries will be grouped into operation groups that can be executed one at a time
-        // and also be blocked in case of multiple parallel execution for the same group
+        // all entries will be grouped into operation groups that can be executed one at a time.
+        // Executions will try to acquire all locks of its blocks one by one in a sorted order. This way deadlocks
+        // of two executions waiting for each other will be avoided
+
+
+        // the grouping can be done in different ways, as long as one of the unique constraints is present
+        // the bigger the group its key reflects, the more likely is waiting time, but also the less locks you need
+        // INFO: possible keys include each combination of client-employee-day or any superset of that, e.g. month
         Map<MonthlyTimeEntriesKey, List<TimeEntry>> groupedTimeEntries = timeEntries
                 .stream()
                 .collect(Collectors.groupingBy(MonthlyTimeEntriesKey::fromTimeEntry));
 
-        List<TimeEntryUpsertResult> savedEntries = new ArrayList<>();
-        for (Map.Entry<MonthlyTimeEntriesKey, List<TimeEntry>> entry : groupedTimeEntries.entrySet()) {
-            List<TimeEntryUpsertResult> saved = this.saveMonthlyTimeEntriesLocked(entry.getKey(), entry.getValue());
-            savedEntries.addAll(saved);
-        }
+        // prepare keys for groups that need to be locked by the whole transaction
+        // these need to be in order to avoid deadlocks
+        List<MonthlyTimeEntriesKey> sortedKeys = groupedTimeEntries.keySet()
+                .stream()
+                .sorted(MonthlyTimeEntriesKey.comparator())
+                .toList();
 
-        return savedEntries;
+        // create all locks
+        List<ReentrantLock> reentrantLockStream = sortedKeys.stream().map(monthlyEntriesLockManager::acquire).toList();
+        try {
+
+            // lock all groups
+            reentrantLockStream.forEach(ReentrantLock::lock);
+
+            // save all entries of all groups in one transaction
+            return saveTimeEntriesInTransaction(groupedTimeEntries.values().stream().flatMap(List::stream).toList());
+        } finally {
+            // release all groups
+            reentrantLockStream.forEach(ReentrantLock::unlock);
+        }
     }
 
     /**
-     * function uses a lock on a {@link MonthlyTimeEntriesKey} to make sure multiple save calls of entries with the same
-     * decisive characteristics don't interfere with each other. If the function is called multiple times for the same key,
-     * the lock will block until previous calls are finished.
+     * all given entries will be saved in one transaction
      *
-     * @param key         the locking key
      * @param timeEntries
-     * @return all saved entries
+     * @return saved time entries enriched with upsert information
      */
-    List<TimeEntryUpsertResult> saveMonthlyTimeEntriesLocked(MonthlyTimeEntriesKey key, List<TimeEntry> timeEntries) {
-        // NOTE: this lock only works if the app only runs in one jvm, it's not scaling
-        // for a horizontal scaling approach with multiple instances running, something like a redis lock would be necessary
-        ReentrantLock lock = monthlyEntriesLockManager.acquire(key);
+    List<TimeEntryUpsertResult> saveTimeEntriesInTransaction(List<TimeEntry> timeEntries) {
+        List<TimeEntryUpsertResult> savedEntries = new ArrayList<>();
 
-        lock.lock();
+        DefaultTransactionDefinition def = new DefaultTransactionDefinition();
+        def.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+
+        TransactionStatus status = txManager.getTransaction(def);
+
         try {
-            // time entries are handled individually
-            // this takes of course more ressources, but it allows for individual conflict resolution
-            return timeEntries.stream().map(this::upsertTimeEntry).toList();
-        } finally {
-            lock.unlock();
+            for (TimeEntry entry : timeEntries) {
+                savedEntries.add(this.upsertTimeEntry(entry));
+            }
+
+            txManager.commit(status);
+            return savedEntries;
+
+        } catch (Exception e) {
+            txManager.rollback(status);
+            throw e;
         }
     }
+
 
     /**
      * save operation for a single TimeEntry with conflict resolution based on source priority
@@ -103,13 +140,22 @@ public class TimeEntryService {
      * @return saved, updated or existing time entry
      */
     TimeEntryUpsertResult upsertTimeEntry(TimeEntry newEntry) {
-
+        LOGGER.info("saving");
         Optional<TimeEntry> existingOpt =
                 repository.findByClientAndEmployeeAndDay(
                         newEntry.getClient(),
                         newEntry.getEmployee(),
                         newEntry.getDay()
                 );
+
+        try {
+            LOGGER.info("waiting");
+            synchronized (newEntry) {
+                newEntry.wait(1000L);
+            }
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
 
         // if no entry exists yet, it can be safely inserted
         if (existingOpt.isEmpty()) {

@@ -10,13 +10,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.concurrent.locks.ReentrantLock;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -31,11 +32,14 @@ class TimeEntryServiceGroupingTest {
     @Mock
     private MonthlyEntriesLockManager lockManager;
 
+    @Mock
+    private PlatformTransactionManager txManager;
+
     private TimeEntryService spyService;
 
     @BeforeEach
     void setup() {
-        TimeEntryService service = new TimeEntryService(repository, lockManager, authenticatedUserService);
+        TimeEntryService service = new TimeEntryService(repository, lockManager, authenticatedUserService, txManager);
         spyService = spy(service);
     }
 
@@ -53,17 +57,19 @@ class TimeEntryServiceGroupingTest {
                 new TimeEntryUpsertResult(e2, UpsertResultType.INSERTED)
         );
 
+        doReturn(new ReentrantLock()).when(lockManager).acquire(any());
+
         // Mock internal call
         doReturn(groupResult).when(spyService)
-                .saveMonthlyTimeEntriesLocked(eq(key), anyList());
+                .saveTimeEntriesInTransaction(anyList());
 
         // When
         List<TimeEntryUpsertResult> result = spyService.saveTimeEntries(List.of(e1, e2));
 
         // Then
         // Only one call for the one group
-        verify(spyService, times(1))
-                .saveMonthlyTimeEntriesLocked(eq(key), anyList());
+        verify(lockManager, times(1))
+                .acquire(key);
 
         // The final result is flattened
         assertThat(result).hasSize(2);
@@ -79,14 +85,11 @@ class TimeEntryServiceGroupingTest {
         MonthlyTimeEntriesKey febKey = MonthlyTimeEntriesKey.fromTimeEntry(firstFebEntry);
         MonthlyTimeEntriesKey marKey = MonthlyTimeEntriesKey.fromTimeEntry(marchEntry);
 
-        // on groupKey for february, the february entries are returned
-        doReturn(List.of(new TimeEntryUpsertResult(firstFebEntry, UpsertResultType.INSERTED),
-                new TimeEntryUpsertResult(secFebEntry, UpsertResultType.INSERTED)))
-                .when(spyService).saveMonthlyTimeEntriesLocked(eq(febKey), anyList());
+        ReentrantLock febLock = new ReentrantLock();
+        ReentrantLock marchLock = new ReentrantLock();
 
-        // on groupKey for february, the march entries are returned
-        doReturn(List.of(new TimeEntryUpsertResult(marchEntry, UpsertResultType.INSERTED)))
-                .when(spyService).saveMonthlyTimeEntriesLocked(eq(marKey), anyList());
+        doReturn(febLock).when(lockManager).acquire(febKey);
+        doReturn(marchLock).when(lockManager).acquire(marKey);
 
         // When
         // saving with multiple entries with mixed order
@@ -95,8 +98,8 @@ class TimeEntryServiceGroupingTest {
 
         // then
         // grouping should still take place, only one group call for february, one group call for march
-        verify(spyService, times(1)).saveMonthlyTimeEntriesLocked(eq(febKey), anyList());
-        verify(spyService, times(1)).saveMonthlyTimeEntriesLocked(eq(marKey), anyList());
+        verify(lockManager, times(1)).acquire(febKey);
+        verify(lockManager, times(1)).acquire(marKey);
 
         assertThat(result).hasSize(3);
     }
@@ -105,6 +108,6 @@ class TimeEntryServiceGroupingTest {
     void saveTimeEntries_returnsEmptyListWhenInputIsEmpty() {
         List<TimeEntryUpsertResult> result = spyService.saveTimeEntries(List.of());
         assertThat(result).isEmpty();
-        verify(spyService, never()).saveMonthlyTimeEntriesLocked(any(), anyList());
+        verify(spyService, never()).upsertTimeEntry(any());
     }
 }

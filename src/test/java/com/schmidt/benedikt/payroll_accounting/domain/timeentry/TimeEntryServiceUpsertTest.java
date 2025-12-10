@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import java.time.Duration;
 import java.time.LocalTime;
@@ -32,11 +33,15 @@ class TimeEntryServiceUpsertTest {
     @Mock
     private MonthlyEntriesLockManager monthlyEntriesLockManager;
 
+
+    @Mock
+    private PlatformTransactionManager txManager;
+
     private TimeEntryService service;
 
     @BeforeEach
     void setup() {
-        service = new TimeEntryService(repository, monthlyEntriesLockManager, authenticatedUserService);
+        service = new TimeEntryService(repository, monthlyEntriesLockManager, authenticatedUserService, txManager);
     }
 
     @Test

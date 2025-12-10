@@ -13,7 +13,6 @@ import com.schmidt.benedikt.payroll_accounting.security.AuthenticatedUserService
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.YearMonth;
 import java.util.List;
@@ -32,7 +31,6 @@ public class TimesheetService {
         this.authUser = authUser;
     }
 
-    @Transactional
     public TimesheetCreationResultDto createTimesheet(TimesheetDto dto) {
         LOGGER.info("saving {} time entries of timesheet for month {}", dto.entries().size(), dto.month());
 
